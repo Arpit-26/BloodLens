@@ -26,12 +26,12 @@ export default function FeaturesPage() {
       a: "No. BloodLens strictly enforces a deterministic non-diagnostic boundary. The system will never declare that you have a disease, nor will it suggest medication adjustments or prescriptive therapeutic courses. Instead, it provides educational contextualization of physiological mechanisms and synthesizes relevant questions tailored for your licensed medical practitioner.",
     },
     {
-      q: "How is Protected Health Information (PHI) secured and processed?",
-      a: "All documents are processed using AES-256 bit encryption in transit and at rest within HIPAA-compliant cloud architecture. By default, our zero-retention mode completely purges extracted telemetry and source images immediately upon completion of your browser session. No patient records are ever monetized, sold to third parties, or utilized to train external public language models.",
+      q: "How are uploaded lab reports processed during a session?",
+      a: "Reports are sent over HTTPS and parsed in active server memory without requiring an account or storing uploaded PDFs in a database. Uploaded reports are never used to train external language models.",
     },
     {
       q: "How does BloodLens prevent AI hallucinations in medical report synthesis?",
-      a: "Traditional AI models generate language probabilistically without mathematical anchors. BloodLens uses a multi-tier pipeline: Stage 1 extracts numbers rigidly; Stage 2 applies deterministic code to evaluate [Value < Low] or [Value > High]; Stage 3 retrieves verified NIH/PubMed medical abstracts; and only Stage 4 utilizes an LLM strictly bounded by the hardcoded facts of Stages 1–3.",
+      a: "BloodLens separates deterministic extraction and validation from explanation text: Stage 1 parses numbers, units, and printed ranges from PDF tables and coordinates; Stage 2 evaluates [Value < Low] or [Value > High] deterministically in Python; and Stage 3 pairs those locked results with curated MedlinePlus, NIH/NHLBI, AACC, and CLSI references.",
     },
   ];
 
@@ -88,7 +88,7 @@ export default function FeaturesPage() {
                     01 / Ingestion
                   </span>
                   <span className="px-space-sm py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm">
-                    OCR Kernel v2.4
+                    Coordinate Parser v1.0
                   </span>
                 </div>
                 <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold">
@@ -96,8 +96,8 @@ export default function FeaturesPage() {
                 </h2>
                 <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
                   Identifies discrete lab tests, numerical outputs, metric units, and
-                  laboratory-specific reference ranges from multi-page PDFs and photographed paper
-                  sheets without human transcription delay.
+                  laboratory-specific reference ranges from multi-page text-based PDFs without
+                  manual transcription delay.
                 </p>
               </div>
 
@@ -192,7 +192,7 @@ export default function FeaturesPage() {
                   </div>
                 </div>
                 <p className="text-[11px] text-secondary mt-1">
-                  A value of 21 pg/mL is normal on Labcorp’s assay but flagged differently elsewhere.
+                  A value of 21 ng/mL is normal on Quest&apos;s interval but flagged low elsewhere.
                   BloodLens prevents false flags by reading the document&apos;s explicit reference column.
                 </p>
               </div>
@@ -308,7 +308,7 @@ export default function FeaturesPage() {
                     <span className="material-symbols-outlined text-primary text-[18px]">
                       fact_check
                     </span>
-                    <span>Direct page & line coordinate citations</span>
+                    <span>Printed report provenance &amp; page tracking</span>
                   </div>
                 </div>
               </div>
@@ -377,16 +377,16 @@ export default function FeaturesPage() {
                     05 / Telemetry
                   </span>
                   <span className="px-space-sm py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm">
-                    Longitudinal Vectors
+                    Roadmap Preview
                   </span>
                 </div>
                 <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold">
                   Longitudinal Trajectory
                 </h2>
                 <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                  Single snapshots rarely tell the whole story. BloodLens harmonizes multi-year lab
-                  reports to plot trajectory vectors, highlighting whether metrics are stabilizing
-                  or trending toward thresholds.
+                  Single snapshots rarely tell the whole story. BloodLens includes a comparison
+                  preview in the workbench and is designed to expand into multi-report trend
+                  tracking across previous PDFs.
                 </p>
               </div>
 
@@ -459,15 +459,15 @@ export default function FeaturesPage() {
                     </span>
                   </div>
                   <h3 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
-                    Deterministic OCR
+                    Coordinate Extraction
                   </h3>
                   <p className="font-body-sm text-body-sm text-on-surface-variant">
-                    Rigid coordinate extraction separates numerical values, units, and intervals
-                    into an immutable schema.
+                    Layout-aware PDF parsing separates numerical values, units, and printed
+                    intervals into a canonical JSON schema.
                   </p>
                 </div>
                 <span className="font-data-range text-data-range text-secondary mt-space-md">
-                  No LLM processing at this layer.
+                  Deterministic Python parser.
                 </span>
               </div>
 
@@ -588,11 +588,11 @@ export default function FeaturesPage() {
               <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm border border-outline-variant/20 flex flex-col gap-space-xs">
                 <span className="material-symbols-outlined text-primary text-[28px]">speed</span>
                 <span className="font-headline-sm text-headline-sm text-on-surface font-semibold">
-                  Sub-Second Processing
+                  Fast Multi-Page Parsing
                 </span>
                 <p className="font-body-sm text-body-sm text-on-surface-variant">
-                  High-speed OCR ingestion pipelines transform 10-page diagnostic packets into
-                  categorized structured datasets in seconds.
+                  Coordinate-aware PDF pipelines transform multi-page diagnostic reports into
+                  categorized structured results in seconds.
                 </p>
               </div>
 
@@ -601,11 +601,11 @@ export default function FeaturesPage() {
                   lock_clock
                 </span>
                 <span className="font-headline-sm text-headline-sm text-on-surface font-semibold">
-                  Ephemeral Analysis
+                  No-Account Sessions
                 </span>
                 <p className="font-body-sm text-body-sm text-on-surface-variant">
-                  Opt-in zero-retention mode completely purges extracted lab images immediately
-                  following your interactive session.
+                  Explore your report and ask follow-up questions directly in your active session
+                  without creating an account or login.
                 </p>
               </div>
 
@@ -700,8 +700,8 @@ export default function FeaturesPage() {
                 Transform your lab paperwork into structured clinical intelligence.
               </h2>
               <p className="font-body-md text-body-md text-on-primary-container leading-relaxed">
-                Upload any Quest, Labcorp, or hospital health report. Free analysis with complete
-                HIPAA privacy protections.
+                Upload any text-based Quest, Labcorp, Sterling Accuris, or hospital report PDF for
+                clear, reference-grounded explanations.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row items-center gap-space-sm z-10 w-full md:w-auto">

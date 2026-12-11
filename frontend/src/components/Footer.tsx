@@ -19,7 +19,7 @@ export function Footer() {
             </p>
             <div className="inline-flex items-center gap-2 mt-space-xs text-xs font-medium text-secondary">
               <span className="w-2 h-2 rounded-full bg-primary-container animate-pulse" />
-              <span>Transient In-Memory Execution • HIPAA-Aligned Isolation</span>
+              <span>In-Memory Session Processing • No Account Required</span>
             </div>
           </div>
 
@@ -88,19 +88,19 @@ export function Footer() {
           {/* Privacy & Trust */}
           <div className="lg:col-span-2 flex flex-col gap-space-xs">
             <h4 className="font-label-sm text-label-sm uppercase font-semibold text-secondary tracking-wider mb-1">
-              Privacy & Trust
+              Privacy &amp; Trust
             </h4>
             <span className="font-body-sm text-body-sm text-on-surface-variant">
-              Zero-Persistence Mode
+              In-Memory Session Processing
             </span>
             <span className="font-body-sm text-body-sm text-on-surface-variant">
-              No Data Broker Sales
+              No Account Required
             </span>
             <span className="font-body-sm text-body-sm text-on-surface-variant">
-              No Sponsored Ads
+              Non-Diagnostic Scope
             </span>
             <span className="font-body-sm text-body-sm text-on-surface-variant">
-              Encrypted TLS 1.3
+              HTTPS In-Transit Encryption
             </span>
           </div>
         </div>
@@ -118,7 +118,7 @@ export function Footer() {
           <div className="shrink-0 flex flex-col sm:flex-row items-start sm:items-center gap-space-sm text-xs text-secondary">
             <span>© 2026 BloodLens Inc.</span>
             <span className="hidden sm:inline">•</span>
-            <span>Clinical Informatics Engine v2.4.1</span>
+            <span>BloodLens Engine v1.0.0</span>
           </div>
         </div>
       </div>

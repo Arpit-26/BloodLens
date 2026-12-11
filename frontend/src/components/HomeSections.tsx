@@ -55,8 +55,8 @@ export function HomeSections() {
               </h3>
             </div>
             <p className="font-body-sm text-body-sm text-on-surface-variant">
-              Upload any standard lab PDF or scanned printout from Quest, Labcorp, hospital systems,
-              or municipal clinics.
+              Upload any standard text-based lab PDF from Quest, Labcorp, Sterling Accuris,
+              RedPath, or hospital portals.
             </p>
           </div>
 
@@ -68,12 +68,12 @@ export function HomeSections() {
                 troubleshoot
               </span>
               <h3 className="font-headline-sm text-headline-sm font-semibold text-on-surface">
-                Precision OCR
+                Coordinate Extraction
               </h3>
             </div>
             <p className="font-body-sm text-body-sm text-on-surface-variant">
               Our parser extracts discrete biomarker metrics, units of measurement, and
-              vendor-specific reference intervals.
+              vendor-specific reference intervals directly from the PDF layout.
             </p>
           </div>
 
@@ -190,8 +190,8 @@ export function HomeSections() {
                 Your health information deserves absolute care.
               </h2>
               <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
-                Health telemetry is sacred. BloodLens was constructed on a zero-persistence
-                architecture designed specifically to respect sensitive patient privacy.
+                Health records are sensitive. BloodLens processes uploaded reports during your
+                active session without requiring user accounts or sign-ups.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md pt-space-xs">
                 <div className="space-y-1">
@@ -199,11 +199,11 @@ export function HomeSections() {
                     <span className="material-symbols-outlined text-primary text-[20px]">
                       memory
                     </span>
-                    <span>In-Memory Synthesis</span>
+                    <span>In-Memory Session Scope</span>
                   </div>
                   <p className="font-body-sm text-body-sm text-on-surface-variant">
-                    Reports are parsed in transient RAM instances and deallocated upon session
-                    conclusion.
+                    Reports are parsed in server memory during your session so you can inspect
+                    results and ask report-grounded questions immediately.
                   </p>
                 </div>
                 <div className="space-y-1">
@@ -211,11 +211,11 @@ export function HomeSections() {
                     <span className="material-symbols-outlined text-primary text-[20px]">
                       no_accounts
                     </span>
-                    <span>No User Tracking or Ads</span>
+                    <span>No Account Required</span>
                   </div>
                   <p className="font-body-sm text-body-sm text-on-surface-variant">
-                    We never monetize patient telemetry, create profiling databases, or sell
-                    demographic ad targets.
+                    Upload a lab PDF and review clear, source-backed explanations without creating
+                    a login or personal profile.
                   </p>
                 </div>
               </div>
@@ -229,10 +229,10 @@ export function HomeSections() {
                 </div>
                 <div>
                   <h4 className="font-headline-sm text-headline-sm font-semibold text-on-surface">
-                    Clinical Compliance Guarantee
+                    Privacy &amp; Safety Safeguards
                   </h4>
                   <span className="font-label-sm text-label-sm text-primary font-semibold">
-                    ACTIVE ENFORCEMENT
+                    BUILT-IN DESIGN
                   </span>
                 </div>
               </div>
@@ -241,19 +241,19 @@ export function HomeSections() {
                   <span className="material-symbols-outlined text-surface-tint text-[18px]">
                     check_circle
                   </span>
-                  <span>Zero cloud disk persistence without opt-in</span>
+                  <span>No account or sign-up required</span>
                 </li>
                 <li className="flex items-center gap-space-xs">
                   <span className="material-symbols-outlined text-surface-tint text-[18px]">
                     check_circle
                   </span>
-                  <span>Zero LLM training on uploaded patient reports</span>
+                  <span>Deterministic reference-range classification</span>
                 </li>
                 <li className="flex items-center gap-space-xs">
                   <span className="material-symbols-outlined text-surface-tint text-[18px]">
                     check_circle
                   </span>
-                  <span>No commercial pharmaceutical sponsorships</span>
+                  <span>No LLM training on uploaded patient reports</span>
                 </li>
                 <li className="flex items-center gap-space-xs">
                   <span className="material-symbols-outlined text-surface-tint text-[18px]">

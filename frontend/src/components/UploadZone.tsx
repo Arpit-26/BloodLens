@@ -113,7 +113,7 @@ export function UploadZone({
               Drop your PDF here or choose a file directly from your computer or phone.
             </p>
             <p className="text-xs text-secondary">
-              PDF supported • Max 15MB • Text &amp; standard scanned lab forms
+              PDF supported • Max 25MB • Text-based clinical lab reports
             </p>
           </div>
 
@@ -162,7 +162,7 @@ export function UploadZone({
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-on-primary bg-white/80 backdrop-blur-md hover:bg-primary-container border border-secondary/30 px-3.5 py-2 rounded-lg transition-colors shadow-sm"
         >
           <FileText className="w-3.5 h-3.5" />
-          <span>Try Sample Report (Sterling Accuris • 68 markers)</span>
+          <span>Try Sample Report (Sterling Accuris • 19 pages)</span>
         </button>
       </div>
 

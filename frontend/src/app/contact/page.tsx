@@ -238,9 +238,9 @@ export default function ContactPage() {
                   </button>
                   <div className="flex items-center gap-space-xs text-secondary font-label-sm text-label-sm">
                     <span className="material-symbols-outlined text-[16px] text-surface-tint">
-                      verified_user
+                      info
                     </span>
-                    <span>Encrypted TLS 1.3 Transmission</span>
+                    <span>UI preview form • Use GitHub Issues for live bug reports</span>
                   </div>
                 </div>
 
@@ -252,11 +252,20 @@ export default function ContactPage() {
                     </span>
                     <div className="flex flex-col gap-0.5">
                       <p className="font-headline-sm text-headline-sm font-semibold text-primary">
-                        Inquiry Dispatched
+                        Feedback Noted (Preview)
                       </p>
                       <p className="font-body-sm text-body-sm text-on-surface-variant">
-                        Thank you for contacting BloodLens. A clinical informatics engineer will review
-                        your submission and reply shortly.
+                        This contact form is currently a frontend UI preview and does not dispatch
+                        emails. For parsing bugs or feature suggestions, please open an issue on{" "}
+                        <a
+                          href="https://github.com/Arpit-26/BloodLens/issues"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-primary font-semibold underline"
+                        >
+                          GitHub (Arpit-26/BloodLens)
+                        </a>
+                        .
                       </p>
                     </div>
                   </div>
@@ -290,19 +299,18 @@ export default function ContactPage() {
                 </div>
               </div>
 
-              {/* Privacy & Data Decoupling Reassurance */}
+              {/* Session Scope Reassurance */}
               <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/20 flex flex-col gap-space-md">
                 <div className="flex items-center gap-space-xs">
                   <div className="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-primary">
                     <span className="material-symbols-outlined text-[18px]">lock</span>
                   </div>
                   <h2 className="font-headline-sm text-headline-sm font-semibold text-on-surface">
-                    Privacy &amp; Data Isolation
+                    How BloodLens Handles Reports
                   </h2>
                 </div>
                 <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-                  Your inquiry is handled with the highest standard of data hygiene. Message
-                  transmissions are strictly air-gapped from our diagnostic parsing pipelines:
+                  BloodLens is designed around simple, account-free educational report reviews:
                 </p>
                 <ul className="flex flex-col gap-space-sm font-body-sm text-body-sm text-on-surface">
                   <li className="flex items-start gap-space-xs">
@@ -310,8 +318,8 @@ export default function ContactPage() {
                       check_small
                     </span>
                     <span>
-                      <strong>Zero Telemetry Pairing:</strong> Inquiries are never linked to patient
-                      lab records or raw PDF biomarker reports.
+                      <strong>No Account Required:</strong> Analyze your PDF and inspect ranges
+                      without signing up or creating a user profile.
                     </span>
                   </li>
                   <li className="flex items-start gap-space-xs">
@@ -319,8 +327,8 @@ export default function ContactPage() {
                       check_small
                     </span>
                     <span>
-                      <strong>No Ad/Marketing Cross-Use:</strong> Email parameters are used exclusively
-                      for direct message resolution and then purged.
+                      <strong>In-Memory Backend Sessions:</strong> Extracted results are held in
+                      active server memory for follow-up Q&amp;A during your session.
                     </span>
                   </li>
                   <li className="flex items-start gap-space-xs">
@@ -328,49 +336,54 @@ export default function ContactPage() {
                       check_small
                     </span>
                     <span>
-                      <strong>HIPAA-Aligned Infrastructure:</strong> Handled on zero-knowledge cloud
-                      instances complying with SOC2 Type II.
+                      <strong>Please Omit Sensitive Identifiers:</strong> Do not paste personal
+                      health numbers or private medical records into this feedback form.
                     </span>
                   </li>
                 </ul>
               </div>
 
-              {/* Operational Cadence Bento Card */}
+              {/* Project Links & Status Card */}
               <div className="bg-surface-container-low rounded-xl p-space-lg border border-surface-container-high flex flex-col gap-space-md">
                 <div className="flex items-center justify-between">
                   <span className="font-label-sm text-label-sm uppercase tracking-wider font-semibold text-secondary">
-                    Operational Cadence
+                    Project &amp; Issue Tracker
                   </span>
                   <span className="inline-flex items-center gap-1 font-label-sm text-label-sm text-surface-tint font-medium">
                     <span className="w-2 h-2 rounded-full bg-primary-container animate-pulse" />
-                    Systems Nominal
+                    Open Source
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-space-sm">
                   <div className="bg-surface-container-lowest p-space-sm rounded-lg flex flex-col border border-surface-container-high">
                     <span className="font-label-sm text-label-sm text-secondary">
-                      Parsing Inquiries
+                      Bug Reports
                     </span>
-                    <span className="font-data-metric text-data-metric font-semibold text-on-surface mt-1">
-                      &lt; 12 hrs
-                    </span>
+                    <a
+                      href="https://github.com/Arpit-26/BloodLens/issues"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-data-metric text-sm font-semibold text-primary hover:underline mt-1"
+                    >
+                      GitHub Issues →
+                    </a>
                     <span className="font-data-range text-data-range text-secondary mt-0.5">
-                      Clinical triage team
+                      Parsing &amp; UI fixes
                     </span>
                   </div>
                   <div className="bg-surface-container-lowest p-space-sm rounded-lg flex flex-col border border-surface-container-high">
-                    <span className="font-label-sm text-label-sm text-secondary">General Feedback</span>
-                    <span className="font-data-metric text-data-metric font-semibold text-on-surface mt-1">
-                      24-48 hrs
+                    <span className="font-label-sm text-label-sm text-secondary">API Engine</span>
+                    <span className="font-data-metric text-sm font-semibold text-on-surface mt-1">
+                      FastAPI v1.0.0
                     </span>
                     <span className="font-data-range text-data-range text-secondary mt-0.5">
-                      Product &amp; QA review
+                      Next.js 14 frontend
                     </span>
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between text-secondary font-label-sm text-label-sm pt-space-xs gap-1 border-t border-surface-container-high">
-                  <span>Direct Desk: support@bloodlens.health</span>
-                  <span>Boston, MA • UTC-5</span>
+                  <span>Repository: github.com/Arpit-26/BloodLens</span>
+                  <span>Educational Tool</span>
                 </div>
               </div>
             </div>
@@ -384,11 +397,11 @@ export default function ContactPage() {
               </div>
               <div className="flex flex-col">
                 <span className="font-headline-sm text-headline-sm font-semibold text-on-surface">
-                  Scientific Integrity Committee
+                  Deterministic Clinical Methodology
                 </span>
                 <span className="font-body-sm text-body-sm text-on-surface-variant">
-                  Reporting a citation nuance or biomarker range variance? Our multidisciplinary
-                  panel audits flagged literature weekly.
+                  Noticing a parsing discrepancy or range edge case? Review how our deterministic
+                  classifier evaluates printed intervals.
                 </span>
               </div>
             </div>

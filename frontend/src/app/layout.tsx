@@ -28,12 +28,12 @@ export const metadata: Metadata = {
     "metabolic panel explanation",
     "clinical diagnostics",
     "reference intervals",
-    "HIPAA compliant lab review",
+    "private blood report review",
   ],
   openGraph: {
     title: "BloodLens | Clinical Intelligence & Diagnostic Clarity",
     description:
-      "Understand your lab results with deterministic reference bounds and trusted clinical citations. Zero data selling, zero unsolicited ads.",
+      "Understand your lab results with deterministic reference bounds and trusted clinical citations.",
     type: "website",
   },
   icons: {

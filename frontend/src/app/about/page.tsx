@@ -11,14 +11,14 @@ export default function AboutPage() {
       phase: "Phase 01",
       icon: "file_upload",
       title: "Document Ingestion",
-      desc: "Files are ingested via ephemeral RAM buffers or client-side execution. Zero persistent image caching without explicit consent.",
-      badge: "Ephemeral / Zero Retention",
+      desc: "PDF reports are parsed in session memory without requiring user accounts or sign-ups.",
+      badge: "In-Memory Session Scope",
     },
     {
       phase: "Phase 02",
       icon: "troubleshoot",
-      title: "Extraction & OCR",
-      desc: "Multi-pass optical character parsing isolates metric numbers, analytical units (e.g., mmol/L, pg/mL), and vendor-specific intervals.",
+      title: "Coordinate & Table Parsing",
+      desc: "Multi-pass PDF coordinate and table parsing isolates metric numbers, analytical units (e.g., mmol/L, pg/mL), and vendor-specific intervals.",
       badge: "Deterministic Coordinate Mapping",
     },
     {
@@ -31,16 +31,16 @@ export default function AboutPage() {
     {
       phase: "Phase 04",
       icon: "library_books",
-      title: "Evidence Retrieval",
-      desc: "Targeted semantic vector retrieval extracts curated entries from MedlinePlus, NIH, and peer-reviewed clinical summaries.",
-      badge: "Vetted Literature Repositories",
+      title: "Reference Grounding",
+      desc: "Matches biomarkers and classifications with curated educational summaries from MedlinePlus, NIH/NHLBI, AACC, and CLSI.",
+      badge: "Curated Clinical References",
     },
     {
       phase: "Phase 05",
       icon: "menu_book",
       title: "Plain-Language Synthesis",
-      desc: "Natural language models compose clear, non-alarmist explanations, constrained exclusively to the retrieved medical evidence.",
-      badge: "Context-Restrained Generation",
+      desc: "Composes clear, non-alarmist explanations constrained to the verified findings and reference intervals in your report.",
+      badge: "Context-Restrained Output",
     },
     {
       phase: "Phase 06",
@@ -98,7 +98,7 @@ export default function AboutPage() {
                       Diagnostic Parsing Kernel
                     </span>
                     <span className="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-semibold">
-                      v2.4.1 Validated
+                      Deterministic v1.0
                     </span>
                   </div>
                   <div className="flex flex-col gap-space-xs">
@@ -176,7 +176,7 @@ export default function AboutPage() {
                   <span className="material-symbols-outlined text-[16px] text-primary">
                     priority_high
                   </span>
-                  <span>Over 74% of portal users report heightened stress upon viewing uninterpreted labs.</span>
+                  <span>Dense lab portals often leave patients searching unfamiliar abbreviations without context.</span>
                 </div>
               </div>
 
@@ -456,18 +456,18 @@ export default function AboutPage() {
                   <span className="material-symbols-outlined text-[22px]">privacy_tip</span>
                 </div>
                 <h3 className="font-headline-sm text-headline-sm font-semibold text-on-surface">
-                  Privacy by Default
+                  No-Account Sessions
                 </h3>
                 <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-                  Your health telemetry is yours alone. We do not sell diagnostic data, profile
-                  health status for advertisers, or retain raw PDF files past the immediate
-                  synthesis session unless you explicitly configure encrypted cloud archiving.
+                  Analyze your laboratory PDFs without creating an account or storing reports in a
+                  user database. Uploaded files are parsed in server session memory for your active
+                  review.
                 </p>
                 <span className="text-xs text-secondary font-medium mt-auto flex items-center gap-1">
                   <span className="material-symbols-outlined text-[16px] text-primary">
                     verified_user
                   </span>
-                  Zero ad-tracking or broker sales
+                  Session-scoped report parsing
                 </span>
               </div>
 
@@ -477,16 +477,15 @@ export default function AboutPage() {
                   <span className="material-symbols-outlined text-[22px]">block</span>
                 </div>
                 <h3 className="font-headline-sm text-headline-sm font-semibold text-on-surface">
-                  Zero Sponsored Supplements
+                  Evidence-Grounded Explanations
                 </h3>
                 <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-                  We never monetize your diagnostic review by marketing unproven wellness pills,
-                  boutique hormone therapies, or sponsored supplements. Our platform exists solely
-                  for medical clarity, entirely isolated from retail e-commerce incentives.
+                  Report interpretations stay anchored to the exact values and printed reference
+                  intervals in your document alongside trusted educational medical references.
                 </p>
                 <span className="text-xs text-secondary font-medium mt-auto flex items-center gap-1">
                   <span className="material-symbols-outlined text-[16px] text-primary">shield</span>
-                  100% Conflict-free explanations
+                  Report-anchored explanations
                 </span>
               </div>
 
@@ -524,8 +523,8 @@ export default function AboutPage() {
               Ready to make sense of your diagnostic results?
             </h2>
             <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl leading-relaxed">
-              Upload your laboratory PDF or enter key biomarkers manually to generate a verified,
-              source-backed patient explanation in seconds.
+              Upload your text-based laboratory PDF to generate a structured, source-backed
+              educational overview in seconds.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-space-md pt-space-xs">
               <Link
