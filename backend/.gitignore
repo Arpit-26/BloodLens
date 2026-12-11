@@ -1,0 +1,25 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pytest / Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.cache/
+
+# Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Scratch & Debug artifacts
+extracted_*.json
+scratch_*
+*.log
+
+# OS artifacts
+.DS_Store
+Thumbs.db

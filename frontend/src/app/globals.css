@@ -1,0 +1,227 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #f7fafc;
+  --foreground: #181c1e;
+}
+
+body {
+  color: var(--foreground);
+  background-color: var(--background);
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Material Symbols Outlined settings */
+.material-symbols-outlined {
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #bec9c7;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6f7978;
+}
+
+/* Focus visible ring */
+*:focus-visible {
+  outline: 2px solid #0d5c58;
+  outline-offset: 2px;
+}
+
+/* Glossy Breathing Ambient Hero Animations */
+@keyframes blAuraBreathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(14px, -10px, 0) scale(1.09);
+    opacity: 1;
+  }
+}
+
+@keyframes blAuraBreatheAlt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.05);
+    opacity: 0.68;
+  }
+  50% {
+    transform: translate3d(-16px, 10px, 0) scale(0.96);
+    opacity: 0.96;
+  }
+}
+
+@keyframes blRibbonGlide {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(-24px, -6px, 0) scaleY(1.03);
+  }
+}
+
+@keyframes blRibbonGlideAlt {
+  0%, 100% {
+    transform: translate3d(-14px, 4px, 0) scaleY(1.02);
+  }
+  50% {
+    transform: translate3d(16px, -6px, 0) scaleY(0.98);
+  }
+}
+
+@keyframes blDropletFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) scale(1.05);
+  }
+}
+
+@keyframes blCellDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(22px, -24px, 0) rotate(8deg);
+  }
+  66% {
+    transform: translate3d(-16px, -10px, 0) rotate(-5deg);
+  }
+}
+
+@keyframes blCellDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-24px, 20px, 0) rotate(-9deg);
+  }
+}
+
+@keyframes blCellDriftC {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(20px, 24px, 0) rotate(10deg);
+  }
+}
+
+@keyframes blCellDriftD {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(-18px, -18px, 0) rotate(-6deg);
+  }
+  66% {
+    transform: translate3d(16px, -26px, 0) rotate(7deg);
+  }
+}
+
+@keyframes blGlassSheen {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.45;
+  }
+  70% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.bl-aura-breathe {
+  animation: blAuraBreathe 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.bl-aura-breathe-alt {
+  animation: blAuraBreatheAlt 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.bl-ribbon-glide {
+  animation: blRibbonGlide 13s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bl-ribbon-glide-alt {
+  animation: blRibbonGlideAlt 15s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bl-droplet-float {
+  animation: blDropletFloat 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bl-cell-drift-a {
+  animation: blCellDriftA 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bl-cell-drift-b {
+  animation: blCellDriftB 21s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bl-cell-drift-c {
+  animation: blCellDriftC 24s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bl-cell-drift-d {
+  animation: blCellDriftD 20s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bl-glass-sheen {
+  animation: blGlassSheen 9.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bl-aura-breathe,
+  .bl-aura-breathe-alt,
+  .bl-ribbon-glide,
+  .bl-ribbon-glide-alt,
+  .bl-droplet-float,
+  .bl-cell-drift-a,
+  .bl-cell-drift-b,
+  .bl-cell-drift-c,
+  .bl-cell-drift-d,
+  .bl-glass-sheen {
+    animation: none !important;
+  }
+}

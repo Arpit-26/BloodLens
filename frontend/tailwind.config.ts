@@ -1,0 +1,173 @@
+import type { Config } from "tailwindcss";
+
+const config: Config = {
+  content: [
+    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        background: "#f7fafc",
+        foreground: "#181c1e",
+        // Stitch Editorial Clinical Theme Tokens
+        primary: "#004340",
+        "primary-container": "#0d5c58",
+        "on-primary": "#ffffff",
+        "on-primary-container": "#8ed2cc",
+        "primary-fixed": "#abefe9",
+        "primary-fixed-dim": "#8fd3cd",
+        "on-primary-fixed": "#00201e",
+        "on-primary-fixed-variant": "#00504c",
+
+        secondary: "#51625c",
+        "secondary-container": "#d2e4dc",
+        "on-secondary": "#ffffff",
+        "on-secondary-container": "#566660",
+        "secondary-fixed": "#d5e7df",
+        "secondary-fixed-dim": "#b9cac3",
+        "on-secondary-fixed": "#0f1e1a",
+        "on-secondary-fixed-variant": "#3a4a44",
+
+        tertiary: "#323c45",
+        "tertiary-container": "#49535d",
+        "on-tertiary": "#ffffff",
+        "on-tertiary-container": "#bcc6d2",
+        "tertiary-fixed": "#d9e4ef",
+        "tertiary-fixed-dim": "#bdc8d3",
+        "on-tertiary-fixed": "#131d25",
+        "on-tertiary-fixed-variant": "#3e4851",
+
+        surface: "#f7fafc",
+        "surface-dim": "#d7dadd",
+        "surface-bright": "#f7fafc",
+        "surface-variant": "#e0e3e5",
+        "surface-container-lowest": "#ffffff",
+        "surface-container-low": "#f1f4f6",
+        "surface-container": "#ebeef1",
+        "surface-container-high": "#e6e8eb",
+        "surface-container-highest": "#e0e3e5",
+        "surface-tint": "#216964",
+
+        "on-surface": "#181c1e",
+        "on-surface-variant": "#3f4947",
+        outline: "#6f7978",
+        "outline-variant": "#bec9c7",
+
+        error: "#ba1a1a",
+        "error-container": "#ffdad6",
+        "on-error": "#ffffff",
+        "on-error-container": "#93000a",
+
+        "on-background": "#181c1e",
+        "inverse-surface": "#2d3133",
+        "inverse-on-surface": "#eef1f4",
+        "inverse-primary": "#8fd3cd",
+
+        // Compatibility aliases for existing components
+        brand: {
+          50: "#F0FDF9",
+          100: "#CCFBF1",
+          200: "#99F6E4",
+          500: "#0D5C58",
+          600: "#0B524E",
+          700: "#094744",
+          800: "#004340",
+          900: "#003330",
+          950: "#00201e",
+        },
+        slateText: {
+          primary: "#181C1E",
+          secondary: "#51625C",
+          muted: "#6F7978",
+        },
+        status: {
+          normalBg: "#F0FDF4",
+          normalText: "#0F766E",
+          normalBorder: "#BBF7D0",
+          normalDot: "#10B981",
+
+          lowBg: "#FFFBEB",
+          lowText: "#B45309",
+          lowBorder: "#FDE68A",
+          lowDot: "#F59E0B",
+
+          highBg: "#FEF2F2",
+          highText: "#B91C1C",
+          highBorder: "#FECACA",
+          highDot: "#EF4444",
+
+          unknownBg: "#F1F4F6",
+          unknownText: "#51625C",
+          unknownBorder: "#BEC9C7",
+          unknownDot: "#6F7978",
+        },
+      },
+      spacing: {
+        "space-xs": "0.25rem",
+        "space-sm": "0.5rem",
+        "space-md": "1rem",
+        "space-lg": "1.5rem",
+        "space-xl": "2.5rem",
+        gutter: "1.5rem",
+        "gutter-sm": "1rem",
+        margin: "2rem",
+        "margin-sm": "1rem",
+      },
+      fontFamily: {
+        sans: ["var(--font-inter)", "Inter", "system-ui", "-apple-system", "sans-serif"],
+        headline: ["var(--font-plus-jakarta)", "Plus Jakarta Sans", "sans-serif"],
+        "headline-xl": ["var(--font-plus-jakarta)", "Plus Jakarta Sans", "sans-serif"],
+        "headline-lg": ["var(--font-plus-jakarta)", "Plus Jakarta Sans", "sans-serif"],
+        "headline-md": ["var(--font-plus-jakarta)", "Plus Jakarta Sans", "sans-serif"],
+        "headline-sm": ["var(--font-plus-jakarta)", "Plus Jakarta Sans", "sans-serif"],
+        "body-lg": ["var(--font-inter)", "Inter", "sans-serif"],
+        "body-md": ["var(--font-inter)", "Inter", "sans-serif"],
+        "body-sm": ["var(--font-inter)", "Inter", "sans-serif"],
+        "label-md": ["var(--font-inter)", "Inter", "sans-serif"],
+        "label-sm": ["var(--font-inter)", "Inter", "sans-serif"],
+        "data-metric": ["var(--font-inter)", "Inter", "sans-serif"],
+        "data-range": ["var(--font-inter)", "Inter", "sans-serif"],
+      },
+      fontSize: {
+        "data-range": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "400" }],
+        "headline-xl": ["36px", { lineHeight: "44px", letterSpacing: "-0.02em", fontWeight: "600" }],
+        "headline-md": ["20px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "600" }],
+        "body-md": ["14px", { lineHeight: "22px", letterSpacing: "0em", fontWeight: "400" }],
+        "label-md": ["13px", { lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "500" }],
+        "body-sm": ["13px", { lineHeight: "18px", letterSpacing: "0em", fontWeight: "400" }],
+        "headline-lg": ["28px", { lineHeight: "36px", letterSpacing: "-0.015em", fontWeight: "600" }],
+        "label-sm": ["11px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "600" }],
+        "data-metric": ["24px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "500" }],
+        "headline-sm": ["16px", { lineHeight: "24px", letterSpacing: "-0.005em", fontWeight: "600" }],
+        "body-lg": ["16px", { lineHeight: "26px", letterSpacing: "-0.005em", fontWeight: "400" }],
+        "headline-lg-mobile": ["22px", { lineHeight: "30px", letterSpacing: "-0.01em", fontWeight: "600" }],
+        "headline-xl-mobile": ["28px", { lineHeight: "36px", letterSpacing: "-0.015em", fontWeight: "600" }],
+      },
+      boxShadow: {
+        card: "0 1px 3px 0 rgba(24, 28, 30, 0.04), 0 1px 2px -1px rgba(24, 28, 30, 0.04)",
+        cardHover: "0 4px 12px 0 rgba(24, 28, 30, 0.06), 0 1px 3px 0 rgba(24, 28, 30, 0.04)",
+        subtle: "0 1px 2px 0 rgba(24, 28, 30, 0.03)",
+        elevated: "0 10px 25px -5px rgba(24, 28, 30, 0.05), 0 8px 10px -6px rgba(24, 28, 30, 0.03)",
+      },
+      animation: {
+        "fade-in": "fadeIn 0.25s ease-out forwards",
+        "pulse-subtle": "pulseSubtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+      },
+      keyframes: {
+        fadeIn: {
+          "0%": { opacity: "0", transform: "translateY(4px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        pulseSubtle: {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.5" },
+        },
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;
