@@ -18,10 +18,13 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "BloodLens | Clinical Intelligence & Diagnostic Clarity",
+  title: "BloodLens | Free Blood Report Analyzing Tool & Diagnostic Clarity",
   description:
-    "Evidence-grounded, privacy-first lab report explainer. Upload blood test and diagnostic panels for clear, clinical-grade interpretations grounded in your laboratory reference ranges.",
+    "BloodLens is a free blood report analyzing tool. Upload your blood test or lab report PDF for clear, educational explanations grounded in your laboratory reference ranges.",
   keywords: [
+    "free blood report analyzing tool",
+    "free blood test analyzer",
+    "free lab report explainer",
     "lab report explainer",
     "blood test analyzer",
     "CBC results explained",
@@ -31,9 +34,9 @@ export const metadata: Metadata = {
     "private blood report review",
   ],
   openGraph: {
-    title: "BloodLens | Clinical Intelligence & Diagnostic Clarity",
+    title: "BloodLens | Free Blood Report Analyzing Tool",
     description:
-      "Understand your lab results with deterministic reference bounds and trusted clinical citations.",
+      "Free blood report analyzing tool that explains your lab results using deterministic reference intervals and trusted clinical citations.",
     type: "website",
   },
   icons: {

@@ -37,8 +37,8 @@ export function HomeSections() {
             How BloodLens transforms complex lab data
           </h2>
           <p className="font-body-md text-body-md text-on-surface-variant">
-            Four clinical-grade steps between receiving confusing laboratory abbreviations and
-            holding an informed consultation with your physician.
+            As a free online blood report analyzing tool, BloodLens turns confusing laboratory
+            abbreviations into four clear steps before your physician consultation.
           </p>
         </div>
 

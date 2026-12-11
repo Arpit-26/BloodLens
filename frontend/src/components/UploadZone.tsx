@@ -66,8 +66,9 @@ export function UploadZone({
           Understand your lab results.
         </h1>
         <p className="text-sm sm:text-base text-on-surface-variant max-w-lg mx-auto leading-relaxed">
-          Upload your blood test report and get clear, easy-to-understand explanations grounded in
-          the actual results and reference ranges printed by your diagnostic laboratory.
+          BloodLens is a free blood report analyzing tool. Upload your blood test report and get
+          clear, easy-to-understand explanations grounded in the actual results and reference ranges
+          printed by your diagnostic laboratory.
         </p>
       </div>
 
