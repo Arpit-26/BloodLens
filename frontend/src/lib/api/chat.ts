@@ -1,5 +1,6 @@
 import { AskQuestionResponse } from "@/types/chat";
 import { MOCK_PRESET_ANSWERS, MOCK_REPORT_DATA, MOCK_SOURCES } from "@/lib/mock-data";
+import { getApiBaseUrl } from "./config";
 
 let activeConversationId: string | null = null;
 
@@ -17,50 +18,53 @@ export async function askReportQuestion(
     throw new Error("Question cannot be empty.");
   }
 
-  // 1. Attempt live call to FastAPI backend
-  try {
-    const res = await fetch(`http://localhost:8000/api/reports/${encodeURIComponent(reportId)}/chat`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        question: trimmed,
-        conversation_id: activeConversationId,
-        active_result_id: activeResultId,
-      }),
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      activeConversationId = data.conversation_id;
-
-      return {
-        message: {
-          id: "msg_" + Math.random().toString(36).substring(2, 9),
-          question: trimmed,
-          timestamp: "Just now",
-          explanation: data.answer || data.explanation,
-          evidenceCitations: (data.citations || data.evidenceCitations || []).map(
-            (c: { id?: string; title?: string; source?: string; url?: string; evidenceSnippet?: string; retrievedChunkId?: string }) => ({
-              id: c.id || "cit_" + Math.random().toString(36).substring(2, 6),
-              title: c.title || "",
-              source: c.source || "",
-              url: c.url,
-              evidenceSnippet: c.evidenceSnippet || c.retrievedChunkId,
-            })
-          ),
-          importantLimitation: data.safetyNote || data.importantLimitation || "Educational reference only.",
-          followUpSuggestions: data.followUpSuggestions || [
-            "Why is this result high?",
-            "What do these results mean?",
-            "Which results should I discuss with my doctor?",
-          ],
+  // 1. Attempt live call to FastAPI backend when configured or running locally
+  const apiBase = getApiBaseUrl();
+  if (apiBase) {
+    try {
+      const res = await fetch(`${apiBase}/api/reports/${encodeURIComponent(reportId)}/chat`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      };
+        body: JSON.stringify({
+          question: trimmed,
+          conversation_id: activeConversationId,
+          active_result_id: activeResultId,
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        activeConversationId = data.conversation_id;
+
+        return {
+          message: {
+            id: "msg_" + Math.random().toString(36).substring(2, 9),
+            question: trimmed,
+            timestamp: "Just now",
+            explanation: data.answer || data.explanation,
+            evidenceCitations: (data.citations || data.evidenceCitations || []).map(
+              (c: { id?: string; title?: string; source?: string; url?: string; evidenceSnippet?: string; retrievedChunkId?: string }) => ({
+                id: c.id || "cit_" + Math.random().toString(36).substring(2, 6),
+                title: c.title || "",
+                source: c.source || "",
+                url: c.url,
+                evidenceSnippet: c.evidenceSnippet || c.retrievedChunkId,
+              })
+            ),
+            importantLimitation: data.safetyNote || data.importantLimitation || "Educational reference only.",
+            followUpSuggestions: data.followUpSuggestions || [
+              "Why is this result high?",
+              "What do these results mean?",
+              "Which results should I discuss with my doctor?",
+            ],
+          },
+        };
+      }
+    } catch (err) {
+      console.warn("FastAPI chat endpoint unreachable, using client grounding fallback:", err);
     }
-  } catch (err) {
-    console.warn("FastAPI chat endpoint unreachable, using client grounding fallback:", err);
   }
 
   // 2. Client fallback if backend is offline or mock session is used

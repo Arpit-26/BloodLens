@@ -1,5 +1,6 @@
 import { LabReport, LabResult, UploadResponse, AnalysisStage, ApiError, CanonicalStatus, ObservationItem } from "@/types/report";
 import { MOCK_REPORT_DATA, MOCK_SOURCES } from "@/lib/mock-data";
+import { getApiBaseUrl } from "./config";
 
 export const ANALYSIS_PIPELINE_STAGES: Omit<AnalysisStage, "status">[] = [
   {
@@ -85,13 +86,14 @@ export async function analyzeReport(
   // Track backend response promise in parallel with progress animation
   let liveReportData: LabReport | null = null;
   const backendPromise = (async () => {
-    if (!file || file.size < 100) {
+    const apiBase = getApiBaseUrl();
+    if (!apiBase || !file || file.size < 100) {
       return null;
     }
     try {
       const formData = new FormData();
       formData.append("file", file);
-      const res = await fetch("http://localhost:8000/api/extract", {
+      const res = await fetch(`${apiBase}/api/extract`, {
         method: "POST",
         body: formData,
       });
