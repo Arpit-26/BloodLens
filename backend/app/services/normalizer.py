@@ -15,6 +15,35 @@ from app.services.parser import LabReportParser
 from app.services.validator import ReportValidationService
 from app.services.coordinate_extractor import CoordinateExtractorService
 from app.utils.reference_ranges import match_biomarker, KNOWN_BIOMARKERS
+from app.utils.range_classifier import (
+    parse_reference_range as rc_parse_reference_range,
+    classify as rc_classify,
+    concern as rc_concern,
+    Status as RcStatus,
+)
+
+EXPECTED_UNITS_BY_BIOMARKER: Dict[str, set[str]] = {
+    "total_t4": {"µg/dl", "ug/dl", "nmol/l", "ng/dl", "pmol/l"},
+    "free_t4": {"ng/dl", "pmol/l", "ng/l"},
+    "total_t3": {"ng/ml", "ng/dl", "nmol/l", "pg/ml"},
+    "tsh": {"µiu/ml", "uiu/ml", "miu/l", "uiu/l", "microiu/ml"},
+    "hemoglobin": {"g/dl", "g/l", "mmol/l"},
+    "glucose": {"mg/dl", "mmol/l"},
+    "hba1c": {"%"},
+    "vitamin_d": {"ng/ml", "nmol/l"},
+    "vitamin_b12": {"pg/ml", "pmol/l"},
+    "creatinine": {"mg/dl", "µmol/l", "umol/l"},
+}
+
+_STATUS_TO_CANONICAL: Dict[RcStatus, str] = {
+    "within": "WITHIN_RANGE",
+    "high": "HIGH",
+    "low": "LOW",
+    "informational": "INFORMATIONAL",
+    "unknown": "UNKNOWN",
+}
+
+_CANONICAL_TO_RC: Dict[str, RcStatus] = {v: k for k, v in _STATUS_TO_CANONICAL.items()}
 
 
 class ReportNormalizer:
@@ -225,8 +254,8 @@ class ReportNormalizer:
                     qualifier = "TOXICITY"
             return low, high, op, categories, status, qualifier
 
-        # 2. Dual cutoff range (e.g. HDL: 'Low < 40   High > 50')
-        dual_m = re.search(r"low\s*<\s*(\d+(?:\.\d+)?).*?high\s*>\s*(\d+(?:\.\d+)?)", ref_clean, re.IGNORECASE)
+        # 2. Dual cutoff range (e.g. HDL: 'Low < 40   High > 50' or 'Low: <40.0 High: >60.0')
+        dual_m = re.search(r"low\s*:?\s*<\s*(\d+(?:\.\d+)?).*?high\s*:?\s*>\s*(\d+(?:\.\d+)?)", ref_clean, re.IGNORECASE)
         if dual_m:
             low_cutoff = float(dual_m.group(1))
             high_cutoff = float(dual_m.group(2))
@@ -320,6 +349,22 @@ class ReportNormalizer:
                     status = "WITHIN_RANGE"
             return low, high, op, categories, status, qualifier
 
+        # 7b. Delegate remaining numeric, "Up to X", strict </>, and qualitative ranges to range_classifier
+        parsed_rc = rc_parse_reference_range(ref_clean)
+        if parsed_rc is not None:
+            if parsed_rc.low is not None and parsed_rc.high is not None:
+                low, high, op = parsed_rc.low, parsed_rc.high, "-"
+            elif parsed_rc.high is not None:
+                high = parsed_rc.high
+                op = "<=" if parsed_rc.high_inclusive else "<"
+            elif parsed_rc.low is not None:
+                low = parsed_rc.low
+                op = ">=" if parsed_rc.low_inclusive else ">"
+
+            rc_val: Any = val_num if val_num is not None else val_text
+            rc_stat = rc_classify(rc_val, parsed_rc)
+            return low, high, op, categories, _STATUS_TO_CANONICAL[rc_stat], qualifier
+
         # 8. Single threshold from lipid text (e.g. 'Desirable <200', 'Normal <150', '<100 : Normal')
         norm_m = re.search(r"(?:desirable|normal|optimal)\s*<\s*(\d+(?:\.\d+)?)", ref_clean, re.IGNORECASE)
         if not norm_m:
@@ -331,40 +376,7 @@ class ReportNormalizer:
                 status = "WITHIN_RANGE" if val_num < high else "HIGH"
             return low, high, op, categories, status, qualifier
 
-        # 6. Standard range: low - high or low to high (e.g. '13.0-17.0', '3.5-5.3g/dL', '0.5 - 5.0')
-        range_m = re.search(r"(?<![<>=])(\d+(?:\.\d+)?)\s*(?:-|–|—|to)\s*(\d+(?:\.\d+)?)", ref_clean)
-        if range_m:
-            low = float(range_m.group(1))
-            high = float(range_m.group(2))
-            op = "-"
-            if val_num is not None:
-                if val_num < low:
-                    status = "LOW"
-                elif val_num > high:
-                    status = "HIGH"
-                else:
-                    status = "WITHIN_RANGE"
-            return low, high, op, categories, status, qualifier
-
-        # 7. Single threshold: < X or <= X or less than X
-        lt_m = re.search(r"(?:<|<=|less than)\s*(\d+(?:\.\d+)?)", ref_clean, re.IGNORECASE)
-        if lt_m:
-            high = float(lt_m.group(1))
-            op = "<=" if "<=" in lt_m.group(0) else "<"
-            if val_num is not None:
-                status = "WITHIN_RANGE" if val_num <= high else "HIGH"
-            return low, high, op, categories, status, qualifier
-
-        # 8. Single threshold: > X or >= X or greater than X
-        gt_m = re.search(r"(?:>|>=|greater than)\s*(\d+(?:\.\d+)?)", ref_clean, re.IGNORECASE)
-        if gt_m:
-            low = float(gt_m.group(1))
-            op = ">=" if ">=" in gt_m.group(0) else ">"
-            if val_num is not None:
-                status = "WITHIN_RANGE" if val_num >= low else "LOW"
-            return low, high, op, categories, status, qualifier
-
-        # 9. Qualitative text matching (e.g. 'Negative', 'Non-reactive')
+        # 9. Qualitative text matching (e.g. 'Negative', 'Non-reactive', or exact expected text like 'Pale Yellow'/'Clear')
         v_lower = val_text.lower().strip()
         r_lower = ref_clean.lower().strip()
         if "negative" in r_lower or "non-reactive" in r_lower or "nil" in r_lower:
@@ -372,6 +384,8 @@ class ReportNormalizer:
                 status = "WITHIN_RANGE"
             elif any(k in v_lower for k in ("positive", "reactive", "detected")):
                 status = "HIGH"
+        elif r_lower and v_lower and r_lower == v_lower:
+            status = "WITHIN_RANGE"
 
         return low, high, op, categories, status, qualifier
 
@@ -522,29 +536,38 @@ class ReportNormalizer:
                     status = "LOW"
                 elif not any(k in range_raw.lower() for k in ("not estab", "available upon request", "upon request", "see note", "see comment")):
                     v_clean = clean_val_str.lower().strip()
-                    if result_type in ("categorical", "qualitative", "semi_quantitative"):
-                        if category and ("blood group" in category.lower() or "rh" in raw_name.lower() or "abo" in raw_name.lower()):
-                            status = "WITHIN_RANGE"
-                        elif any(k in v_clean for k in ("absent", "nil", "negative", "non reactive", "clear", "pale yellow", "normal", "normochromic")):
-                            status = "WITHIN_RANGE"
-                        elif any(k in v_clean for k in ("present (+)", "present", "positive", "reactive", "cloudy", "turbid", "abnormal")):
-                            status = "HIGH"
-                        elif v_clean.strip('"') in ("a", "b", "ab", "o", "rh positive", "positive"):
-                            status = "WITHIN_RANGE"
-                    elif result_type == "range":
+                    if result_type == "range":
                         nums = [float(n) for n in re.findall(r"\d+(?:\.\d+)?", clean_val_str)]
                         if nums and ref_high is not None:
                             status = "WITHIN_RANGE" if max(nums) <= ref_high else "HIGH"
                         else:
                             status = "WITHIN_RANGE"
+                    elif num_val is None:
+                        # Non-numeric / qualitative result without a printed reference range
+                        # (e.g. ABO blood group, Rh type, smear morphology) is informational.
+                        if not range_raw or rc_parse_reference_range(range_raw) is None:
+                            status = "INFORMATIONAL"
+                        elif any(k in v_clean for k in ("absent", "nil", "negative", "non reactive", "clear", "pale yellow", "normal", "normochromic")):
+                            status = "WITHIN_RANGE"
+                        elif any(k in v_clean for k in ("present (+)", "present", "positive", "reactive", "cloudy", "turbid", "abnormal")):
+                            status = "HIGH"
 
-            # Conflict check (Part 10)
+            # Conflict check (Part 10) & unit whitelist sanity check
             requires_review = bool(item.get("requires_review", False))
             if num_val is not None and ref_low is not None and ref_high is not None and flag_str:
                 if any(f in flag_str for f in ("H", "HIGH")) and status == "WITHIN_RANGE":
                     requires_review = True
                 elif any(f in flag_str for f in ("L", "LOW")) and status == "WITHIN_RANGE":
                     requires_review = True
+
+            if match and unit_raw:
+                expected_units = EXPECTED_UNITS_BY_BIOMARKER.get(match.get("key", ""))
+                if expected_units:
+                    u_check = (unit_norm or unit_raw).strip().lower()
+                    if u_check not in expected_units:
+                        requires_review = True
+
+            concern_flag = rc_concern(disp_clean, _CANONICAL_TO_RC.get(status, "unknown"))
 
             clean_text_val = clean_val_str if (result_type != "numeric" or num_val is None) else None
             slug_id = f"test_{key[:24]}_p{page_num}_{uuid.uuid4().hex[:6]}"
@@ -576,6 +599,7 @@ class ReportNormalizer:
                     categories=ref_cats,
                 ),
                 status=status,
+                concern=concern_flag,
                 report_flag=flag_str or None,
                 context=ResultContext(
                     panel=category if (category and category not in ("General Diagnostics", "")) else None,

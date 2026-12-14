@@ -11,6 +11,23 @@ const config: Config = {
       colors: {
         background: "#f7fafc",
         foreground: "#181c1e",
+        bl: {
+          ink: "#0C4A43",
+          deep: "#083530",
+          text: "#2E3D3A",
+          muted: "#56665F",
+          line: "#DCE6E2",
+          mist: "#EEF4F2",
+          paper: "#FFFFFF",
+          red: "#B3242B",
+          "red-soft": "#FBE9EA",
+          amber: "#94570A",
+          "amber-soft": "#FDF1DC",
+          ok: "#17715D",
+          "ok-soft": "#E3F3EE",
+          violet: "#5B47B0",
+          "violet-soft": "#ECE9F8",
+        },
         // Stitch Editorial Clinical Theme Tokens
         primary: "#004340",
         "primary-container": "#0d5c58",
@@ -117,6 +134,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-inter)", "Inter", "system-ui", "-apple-system", "sans-serif"],
+        bl: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
         headline: ["var(--font-plus-jakarta)", "Plus Jakarta Sans", "sans-serif"],
         "headline-xl": ["var(--font-plus-jakarta)", "Plus Jakarta Sans", "sans-serif"],
         "headline-lg": ["var(--font-plus-jakarta)", "Plus Jakarta Sans", "sans-serif"],
@@ -144,6 +162,19 @@ const config: Config = {
         "body-lg": ["16px", { lineHeight: "26px", letterSpacing: "-0.005em", fontWeight: "400" }],
         "headline-lg-mobile": ["22px", { lineHeight: "30px", letterSpacing: "-0.01em", fontWeight: "600" }],
         "headline-xl-mobile": ["28px", { lineHeight: "36px", letterSpacing: "-0.015em", fontWeight: "600" }],
+        "bl-sm": ["0.875rem", { lineHeight: "1.45" }],
+        "bl-base": ["1.0625rem", { lineHeight: "1.6" }],
+        "bl-lg": ["1.25rem", { lineHeight: "1.5" }],
+        "bl-xl": ["1.75rem", { lineHeight: "1.2" }],
+        "bl-2xl": ["2.5rem", { lineHeight: "1.08" }],
+        "bl-hero": ["clamp(2.6rem, 6.2vw, 4.75rem)", { lineHeight: "0.98" }],
+      },
+      maxWidth: {
+        bl: "76rem",
+        prose: "38rem",
+      },
+      transitionTimingFunction: {
+        lens: "cubic-bezier(.2,.7,.1,1)",
       },
       boxShadow: {
         card: "0 1px 3px 0 rgba(24, 28, 30, 0.04), 0 1px 2px -1px rgba(24, 28, 30, 0.04)",

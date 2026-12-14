@@ -58,7 +58,7 @@ TRUSTED_CITATIONS: Dict[str, CitationItem] = {
 
 DEFAULT_SAFETY_NOTE = (
     "This explanation is provided exclusively for educational and informational context. "
-    "VeriLab does not provide medical diagnoses, treatment plans, or medication adjustments. "
+    "BloodLens does not provide medical diagnoses, treatment plans, or medication adjustments. "
     "Laboratory findings must always be evaluated alongside your personal clinical symptoms, "
     "medical history, and a physical exam by a qualified healthcare professional."
 )
@@ -230,13 +230,19 @@ class ChatService:
         follow_ups: List[str] = []
         q_low = question.lower()
 
-        # Case 1: Out of range / Summary Query
-        if intent == "REPORT_SUMMARY" or any(k in q_low for k in ["outside", "out of range", "abnormal", "which results", "summary"]):
+        # Case 1: Out of range / Summary / Doctor Discussion Query
+        if (
+            intent in ("REPORT_SUMMARY", "CLINICIAN_DISCUSSION")
+            or any(k in q_low for k in ["outside", "out of range", "abnormal", "which results", "summary", "discuss with my doctor"])
+        ):
             citations.append(TRUSTED_CITATIONS["cbc_nhlbi"])
             citations.append(TRUSTED_CITATIONS["clsi_reference"])
 
             high_items = [r for r in report.results if r.status == "HIGH"]
             low_items = [r for r in report.results if r.status == "LOW"]
+            unknown_items = [r for r in report.results if r.status == "UNKNOWN"]
+            info_items = [r for r in report.results if r.status == "INFORMATIONAL"]
+            review_items = [r for r in report.results if r.requires_review]
 
             summary_lines = [
                 f"Total tests evaluated: **{report.summary.total_tests}**",
@@ -245,17 +251,62 @@ class ChatService:
                 f"• Below reference interval (LOW): **{report.summary.low}**",
                 f"• Unestablished reference range (Unable to determine): **{report.summary.unknown}**",
             ]
+            if report.summary.informational > 0:
+                summary_lines.append(
+                    f"• Descriptive / informational (no reference range applies): **{report.summary.informational}**"
+                )
             summary_block = "\n".join(summary_lines)
 
             abnormal_details = []
             for r in high_items:
                 u_str = f" {r.unit.normalized}" if r.unit.normalized else (f" {r.unit.raw}" if r.unit.raw else "")
-                abnormal_details.append(f"• **{r.name.display}**: **{r.result.raw}{u_str}** (Reference: {r.reference.raw or 'Not specified'}{u_str}) — **HIGH**")
+                note = " — **HIGH** (generally favourable for HDL)" if not r.concern else " — **HIGH**"
+                abnormal_details.append(
+                    f"• **{r.name.display}**: **{r.result.raw}{u_str}** (Reference: {r.reference.raw or 'Not specified'}{u_str}){note}"
+                )
             for r in low_items:
                 u_str = f" {r.unit.normalized}" if r.unit.normalized else (f" {r.unit.raw}" if r.unit.raw else "")
-                abnormal_details.append(f"• **{r.name.display}**: **{r.result.raw}{u_str}** (Reference: {r.reference.raw or 'Not specified'}{u_str}) — **LOW**")
+                abnormal_details.append(
+                    f"• **{r.name.display}**: **{r.result.raw}{u_str}** (Reference: {r.reference.raw or 'Not specified'}{u_str}) — **LOW**"
+                )
 
             abn_text = "\n".join(abnormal_details) if abnormal_details else "All classified tests are within standard biological reference intervals."
+
+            context_parts: List[str] = []
+            concerning_items = [r for r in (high_items + low_items) if r.concern]
+            if concerning_items:
+                top_names = ", ".join(r.name.display for r in concerning_items[:6])
+                more = f" (and {len(concerning_items) - 6} more)" if len(concerning_items) > 6 else ""
+                context_parts.append(
+                    f"The primary out-of-range results to review with your doctor are **{top_names}**{more}."
+                )
+            if unknown_items:
+                unk_names = ", ".join(r.name.display for r in unknown_items[:5])
+                has_not_estab = any(
+                    "not estab" in (r.reference.raw or "").lower() or "upon request" in (r.reference.raw or "").lower()
+                    for r in unknown_items
+                )
+                reason = (
+                    "because the performing laboratory lists 'Not Estab.' or 'Available upon request' rather than numeric limits"
+                    if has_not_estab
+                    else "because no numeric reference interval was printed on the report"
+                )
+                context_parts.append(
+                    f"{len(unknown_items)} parameter(s) ({unk_names}) are marked as unestablished {reason}."
+                )
+            if info_items:
+                context_parts.append(
+                    f"{len(info_items)} descriptive result(s) (such as blood typing or morphology notes) are informational and excluded from range counts."
+                )
+            if review_items:
+                rev_names = ", ".join(r.name.display for r in review_items[:3])
+                context_parts.append(
+                    f"Note: **{rev_names}** should be verified against the original PDF due to an unusual unit or flag."
+                )
+            if report.summary.within_range > 0:
+                context_parts.append(
+                    f"The remaining **{report.summary.within_range}** classified test(s) fall within the laboratory's printed reference ranges."
+                )
 
             answer = (
                 f"### Summary of Laboratory Results\n"
@@ -263,13 +314,19 @@ class ChatService:
                 f"### Out-of-Reference Findings\n"
                 f"{abn_text}\n\n"
                 f"### Clinical Context\n"
-                f"Six differential parameters (such as Neutrophils %, Lymphocytes %, and Immature Granulocytes) have report status marked as unestablished because the performing laboratory lists 'Not Estab.' or 'Available upon request' rather than standard mathematical limits. The remainder of your hematology panel sits safely within normal reference limits."
+                f"{' '.join(context_parts)}"
             )
-            follow_ups = [
-                "Why are my CD8 counts high?",
-                "What does 'Not Estab.' mean for my white blood cell percentages?",
-                "Is my overall Complete Blood Count (CBC) reassuring?",
-            ]
+            if concerning_items:
+                first_name = concerning_items[0].name.display
+                follow_ups = [
+                    f"Why is my {first_name} out of range?",
+                    "What questions should I ask my doctor about these results?",
+                ]
+            else:
+                follow_ups = [
+                    "Are my overall laboratory results reassuring?",
+                    "What questions should I ask during my checkup?",
+                ]
             return answer, citations, follow_ups
 
         # Case 2: Specific CD8 findings
@@ -311,10 +368,19 @@ class ChatService:
             u_str = f" {target.unit.normalized}" if target.unit.normalized else (f" {target.unit.raw}" if target.unit.raw else "")
             
             status_desc = "within normal limits" if target.status == "WITHIN_RANGE" else (
-                "elevated above standard limits" if target.status == "HIGH" else "below standard limits"
+                "elevated above standard limits" if target.status == "HIGH" else (
+                    "below standard limits" if target.status == "LOW" else (
+                        "informational (no numeric reference range applies)" if target.status == "INFORMATIONAL" else
+                        "not determinable because no numeric interval is provided by the laboratory"
+                    )
+                )
             )
-            if target.status == "UNKNOWN":
-                status_desc = "not determinable because no numeric interval is provided by the laboratory"
+
+            meaning_extra = ""
+            if target.status == "HIGH" and not target.concern:
+                meaning_extra = " Higher HDL levels are generally considered favourable for cardiovascular health."
+            elif target.requires_review:
+                meaning_extra = " Note: this row was flagged for verification against the printed PDF (for example, an unusual unit or flag)."
 
             answer = (
                 f"### Report Observation\n"
@@ -323,12 +389,12 @@ class ChatService:
                 f"• **Laboratory Reference Interval**: **{target.reference.raw or 'Not specified'}{u_str}**\n"
                 f"• **Deterministic Status**: **{target.status}** ({status_desc})\n\n"
                 f"### Clinical Meaning\n"
-                f"{target.name.display} is an essential diagnostic parameter measured to assess physiological function. "
-                f"Your result of {target.result.raw}{u_str} reflects your status on the collection date of {report.report.dates.collected or 'the sample'}."
+                f"{target.name.display} is a laboratory parameter measured to evaluate physiological function. "
+                f"Your result of {target.result.raw}{u_str} reflects your status on the collection date of {report.report.dates.collected or 'the sample'}.{meaning_extra}"
             )
             follow_ups = [
                 "Which results on my report are out of range?",
-                "Can you summarize my Complete Blood Count?",
+                "Which results should I discuss with my doctor?",
             ]
             return answer, citations, follow_ups
 
@@ -338,13 +404,12 @@ class ChatService:
         answer = (
             f"### Educational Overview\n"
             f"Your laboratory report from **{lab_name}** contains **{report.summary.total_tests}** total observations "
-            f"({report.summary.within_range} within range, {report.summary.high} elevated, and {report.summary.unknown} with unestablished ranges).\n\n"
-            f"To explain a specific marker, please specify the test name (for example, 'Why is my CD8 high?' or 'Explain my Platelets'). "
+            f"({report.summary.within_range} within range, {report.summary.high} high, {report.summary.low} low, and {report.summary.unknown} with unestablished ranges).\n\n"
+            f"To explain a specific marker, ask about its test name (for example, 'What does my HbA1c result mean?' or 'Which results should I discuss with my doctor?'). "
             f"Laboratory numbers provide objective biochemical indicators and must always be interpreted in consultation with your doctor."
         )
         follow_ups = [
-            "Why is my CD8 count high?",
             "Which results are outside the reference range?",
-            "What do my white blood cell percentages mean?",
+            "Which results should I discuss with my doctor?",
         ]
         return answer, citations, follow_ups

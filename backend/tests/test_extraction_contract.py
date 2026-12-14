@@ -30,12 +30,12 @@ CANONICAL_ORDERING_KEYS = {"physician", "ordered_items"}
 CANONICAL_SPECIMEN_KEYS = {"type", "id", "fasting"}
 
 CANONICAL_SUMMARY_KEYS = {
-    "total_tests", "within_range", "high", "low", "unknown", "abnormal", "abnormal_tests"
+    "total_tests", "within_range", "high", "low", "unknown", "informational", "abnormal", "abnormal_tests"
 }
 
 CANONICAL_RESULT_KEYS = {
     "id", "name", "result", "unit", "reference", "status",
-    "report_flag", "context", "provenance", "requires_review"
+    "concern", "report_flag", "context", "provenance", "requires_review"
 }
 
 CANONICAL_NAME_KEYS = {"raw", "display", "canonical", "source_marker"}
@@ -69,7 +69,13 @@ def assert_canonical_contract(report: ReportResponse):
     # 3. Check summary structure and reconciliation invariant
     summary = data["summary"]
     assert set(summary.keys()) == CANONICAL_SUMMARY_KEYS
-    assert summary["total_tests"] == summary["within_range"] + summary["high"] + summary["low"] + summary["unknown"]
+    assert summary["total_tests"] == (
+        summary["within_range"]
+        + summary["high"]
+        + summary["low"]
+        + summary["unknown"]
+        + summary["informational"]
+    )
     assert summary["abnormal"] == summary["high"] + summary["low"]
     assert len(summary["abnormal_tests"]) == summary["abnormal"]
     assert summary["total_tests"] == len(data["results"])
@@ -90,7 +96,8 @@ def assert_canonical_contract(report: ReportResponse):
         assert set(r["provenance"].keys()) == CANONICAL_PROVENANCE_KEYS
 
         # Status invariant
-        assert r["status"] in ("WITHIN_RANGE", "HIGH", "LOW", "UNKNOWN")
+        assert r["status"] in ("WITHIN_RANGE", "HIGH", "LOW", "INFORMATIONAL", "UNKNOWN")
+        assert isinstance(r["concern"], bool)
         if r["status"] in ("HIGH", "LOW"):
             assert r["name"]["display"] in summary["abnormal_tests"]
 
@@ -272,6 +279,6 @@ def test_universal_arbitrary_report_canonical_contract():
     assert len(normalized) == 3
     for r in normalized:
         assert isinstance(r, LabResult)
-        assert r.status in ("WITHIN_RANGE", "HIGH", "LOW", "UNKNOWN")
+        assert r.status in ("WITHIN_RANGE", "HIGH", "LOW", "INFORMATIONAL", "UNKNOWN")
         assert r.provenance.page is not None
         assert r.name.display is not None

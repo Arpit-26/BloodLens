@@ -1,0 +1,21 @@
+# BloodLens
+
+> BloodLens is a free web tool that explains blood test reports in plain English. People upload a text-based PDF lab report; BloodLens extracts each result, compares it with the reference range printed by that lab, and explains what each test measures, with links to MedlinePlus and NIH sources. It does not diagnose conditions or recommend treatment. No account is needed, and uploaded reports are not used to train AI models.
+
+## Product
+
+- [Analyze a blood test report](https://blood-lens.vercel.app/): upload a PDF and get every result explained against your lab's own ranges
+- [How it works](https://blood-lens.vercel.app/about#how-it-works): extraction, range checking and explanation pipeline
+- [Features](https://blood-lens.vercel.app/features): what BloodLens reads and explains
+
+## Tests explained
+
+- [HbA1c](https://blood-lens.vercel.app/tests/hba1c): average blood sugar over two to three months; screening categories
+- [Vitamin D (25-OH)](https://blood-lens.vercel.app/tests/vitamin-d): vitamin D status and why lab cut-offs differ
+- [ALT (SGPT)](https://blood-lens.vercel.app/tests/alt-sgpt): liver enzyme; what high results can be linked to
+- [TSH](https://blood-lens.vercel.app/tests/tsh): thyroid stimulating hormone; reading high and low results
+
+## Policies
+
+- BloodLens is educational and is not a substitute for advice from a qualified doctor.
+- Reports are processed in memory during the user's session.

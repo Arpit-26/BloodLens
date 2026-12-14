@@ -21,7 +21,11 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-gutter h-16 flex items-center justify-between">
         {/* Brand Logo */}
         <Link href="/" className="flex items-center gap-2 group focus:outline-none">
-          <BloodLensLogo className="h-8 w-auto transition-transform group-hover:scale-[1.02]" />
+          <BloodLensLogo
+            iconClassName="h-9 w-9 sm:h-10 sm:w-10"
+            textClassName="text-[1.45rem] sm:text-[1.6rem]"
+            className="transition-transform group-hover:scale-[1.02]"
+          />
         </Link>
 
         {/* Desktop Navigation Links */}

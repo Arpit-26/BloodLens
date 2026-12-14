@@ -77,6 +77,45 @@ class TestChatApi(unittest.TestCase):
         self.assertIn("18", data["answer"])
         self.assertIn("6", data["answer"])
 
+    def test_sterling_doctor_discussion_no_contradiction(self):
+        sterling_path = os.path.join(
+            os.path.dirname(__file__),
+            "fixtures",
+            "sterling-accuris-pathology-sample-report-unlocked.pdf",
+        )
+        with open(sterling_path, "rb") as f:
+            sterling_report = BloodReportExtractorPipeline.process_pdf(
+                f.read(), filename="sterling.pdf"
+            )
+        ChatService.register_report(sterling_report)
+        resp = self.client.post(
+            f"/api/reports/{sterling_report.report.report_id}/chat",
+            json={"question": "Which results should I discuss with my doctor?"},
+        )
+        self.assertEqual(resp.status_code, 200)
+        answer = resp.json()["answer"]
+        self.assertIn("WBC Count", answer)
+        self.assertIn("Lymphocytes", answer)
+        self.assertNotIn("Six differential parameters", answer)
+        self.assertNotIn("safely within normal reference limits", answer)
+
+    def test_chat_stream_and_sample_endpoint(self):
+        sample_res = self.client.post("/api/extract/sample")
+        self.assertEqual(sample_res.status_code, 200)
+        sample_id = sample_res.json()["report"]["report_id"]
+
+        stream_res = self.client.post(
+            f"/api/reports/{sample_id}/chat/stream",
+            json={"question": "Which results should I discuss with my doctor?"},
+        )
+        self.assertEqual(stream_res.status_code, 200)
+        lines = [line for line in stream_res.text.strip().splitlines() if line.strip()]
+        self.assertTrue(len(lines) >= 2)
+        import json as _json
+        last_evt = _json.loads(lines[-1])
+        self.assertEqual(last_evt["type"], "done")
+        self.assertIn("WBC Count", last_evt["answer"])
+
 
 if __name__ == "__main__":
     unittest.main()

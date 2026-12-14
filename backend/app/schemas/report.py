@@ -59,6 +59,7 @@ class ExtractionSummary(BaseModel):
     high: int = Field(0, description="Total tests deterministically classified as HIGH")
     low: int = Field(0, description="Total tests deterministically classified as LOW")
     unknown: int = Field(0, description="Total tests with UNKNOWN or unestablished reference status")
+    informational: int = Field(0, description="Total descriptive/qualitative results without reference ranges")
     abnormal: int = Field(0, description="Total out-of-range tests (high + low)")
     abnormal_tests: List[str] = Field(default_factory=list, description="List of display names for abnormal tests")
 
@@ -134,9 +135,10 @@ class LabResult(BaseModel):
     result: ResultValue
     unit: ResultUnit
     reference: ReferenceRange
-    status: Literal["WITHIN_RANGE", "HIGH", "LOW", "UNKNOWN"] = Field(
-        "WITHIN_RANGE", description="Deterministic clinical status: WITHIN_RANGE, HIGH, LOW, UNKNOWN"
+    status: Literal["WITHIN_RANGE", "HIGH", "LOW", "INFORMATIONAL", "UNKNOWN"] = Field(
+        "WITHIN_RANGE", description="Deterministic clinical status: WITHIN_RANGE, HIGH, LOW, INFORMATIONAL, UNKNOWN"
     )
+    concern: bool = Field(False, description="Whether an out-of-range status warrants clinical discussion")
     report_flag: Optional[str] = Field(None, description="Printed flag from laboratory (e.g. 'H', 'L')")
     context: ResultContext
     provenance: Provenance

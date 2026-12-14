@@ -1,7 +1,17 @@
-import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Instrument_Sans, Plus_Jakarta_Sans, Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import { site } from "@/lib/site";
+import { organizationLd, websiteLd } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+
+const sans = Instrument_Sans({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-sans",
+  display: "swap",
+});
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -18,9 +28,10 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "BloodLens | Free Blood Report Analyzing Tool & Diagnostic Clarity",
-  description:
-    "BloodLens is a free blood report analyzing tool. Upload your blood test or lab report PDF for clear, educational explanations grounded in your laboratory reference ranges.",
+  metadataBase: new URL(site.url),
+  title: { default: site.title, template: "%s | BloodLens" },
+  description: site.description,
+  applicationName: site.name,
   keywords: [
     "free blood report analyzing tool",
     "free blood test analyzer",
@@ -34,14 +45,49 @@ export const metadata: Metadata = {
     "private blood report review",
   ],
   openGraph: {
-    title: "BloodLens | Free Blood Report Analyzing Tool",
-    description:
-      "Free blood report analyzing tool that explains your lab results using deterministic reference intervals and trusted clinical citations.",
+    title: site.title,
+    description: site.description,
     type: "website",
+    siteName: site.name,
+    locale: site.locale,
+    url: "/",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: site.title,
+    description: site.description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+      "max-image-preview": "large",
+    },
+  },
+  formatDetection: { telephone: false },
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
   },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GSC_VERIFICATION,
+    other: process.env.NEXT_PUBLIC_BING_VERIFICATION
+      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION }
+      : undefined,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0C4A43",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -50,12 +96,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${plusJakarta.variable} ${inter.variable}`}>
+    <html
+      lang="en"
+      className={`${sans.variable} ${plusJakarta.variable} ${inter.variable}`}
+    >
       <head>
+        <link rel="preconnect" href={site.apiBase} crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href={site.apiBase} />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add_circle,alternate_email,arrow_downward,arrow_forward,article,auto_stories,balance,biotech,block,calculate,cancel,check_circle,check_small,clinical_notes,close,contract,crisis_alert,expand_more,fact_check,file_download,file_upload,folder_open,handshake,health_and_safety,info,library_books,link,lock,lock_clock,manage_search,memory,menu,menu_book,no_accounts,person,priority_high,privacy_tip,progress_activity,psychology_alt,quiz,science,send,shield,speed,terminal,troubleshoot,tune,upload_file,verified,verified_user&display=swap"
         />
+        <JsonLd data={[organizationLd(), websiteLd()]} />
       </head>
       <body className="antialiased min-h-screen bg-background text-on-surface font-sans selection:bg-secondary-container selection:text-on-secondary-fixed">
         {children}

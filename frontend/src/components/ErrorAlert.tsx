@@ -1,5 +1,5 @@
 import React from "react";
-import { AlertCircle, RotateCcw, FileWarning, ArrowLeft } from "lucide-react";
+import { AlertCircle, RotateCcw, FileWarning, Upload } from "lucide-react";
 import { ApiError } from "@/types/report";
 
 interface ErrorAlertProps {
@@ -9,6 +9,21 @@ interface ErrorAlertProps {
 }
 
 export function ErrorAlert({ error, onRetry, onReset }: ErrorAlertProps) {
+  const isInvalidReport =
+    error.code === "NOT_A_LAB_REPORT" ||
+    error.code === "INVALID_FILE_TYPE" ||
+    error.code === "UNREADABLE_DOCUMENT" ||
+    error.code === "FILE_TOO_LARGE";
+
+  const heading =
+    error.code === "NOT_A_LAB_REPORT"
+      ? "Not a valid blood report PDF"
+      : error.code === "INVALID_FILE_TYPE" || error.code === "UNREADABLE_DOCUMENT"
+        ? "Invalid or unreadable PDF"
+        : error.code === "FILE_TOO_LARGE"
+          ? "PDF file is too large"
+          : "Unable to process report";
+
   return (
     <div className="w-full max-w-lg mx-auto py-8 px-4 animate-fade-in">
       <div className="bg-white rounded-2xl border border-rose-200 p-6 sm:p-7 shadow-card space-y-5">
@@ -17,44 +32,40 @@ export function ErrorAlert({ error, onRetry, onReset }: ErrorAlertProps) {
         </div>
 
         <div className="text-center space-y-1.5">
-          <h2 className="text-lg font-bold text-slateText-primary">
-            Unable to process report
-          </h2>
-          <p className="text-xs sm:text-sm text-slateText-secondary">
-            {error.message}
-          </p>
+          <h2 className="text-lg font-bold text-slateText-primary">{heading}</h2>
+          <p className="text-xs sm:text-sm text-slateText-secondary">{error.message}</p>
         </div>
 
         {error.remediation && (
           <div className="p-3.5 rounded-xl bg-surface-muted border border-surface-border text-xs text-slateText-secondary leading-relaxed flex items-start gap-2.5">
             <AlertCircle className="w-4 h-4 text-slateText-muted shrink-0 mt-0.5" />
             <div>
-              <span className="font-semibold text-slateText-primary">Suggested remedy: </span>
+              <span className="font-semibold text-slateText-primary">What to check: </span>
               {error.remediation}
             </div>
           </div>
         )}
 
         <div className="flex flex-col sm:flex-row items-center gap-2 pt-2">
-          {onRetry && (
+          <button
+            type="button"
+            onClick={onReset}
+            className="w-full py-2.5 px-4 rounded-xl bg-bl-ink text-white text-xs sm:text-sm font-semibold hover:bg-bl-deep transition-colors flex items-center justify-center gap-1.5"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>Upload again</span>
+          </button>
+
+          {onRetry && !isInvalidReport && (
             <button
               type="button"
               onClick={onRetry}
-              className="w-full py-2.5 px-4 rounded-xl bg-slateText-primary text-white text-xs sm:text-sm font-semibold hover:bg-black transition-colors flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 px-4 rounded-xl border border-surface-border text-slateText-secondary hover:text-slateText-primary hover:bg-surface-muted text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Retry analysis</span>
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={onReset}
-            className="w-full py-2.5 px-4 rounded-xl border border-surface-border text-slateText-secondary hover:text-slateText-primary hover:bg-surface-muted text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Choose another document</span>
-          </button>
         </div>
       </div>
     </div>

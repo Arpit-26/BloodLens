@@ -86,13 +86,38 @@ class TestSterlingPdfRegression:
         assert abo is not None, "ABO Type test missing"
         assert abo.result.type == "categorical"
         assert 'A' in str(abo.result.raw)
-        assert abo.status == "WITHIN_RANGE"
+        assert abo.status == "INFORMATIONAL"
+        assert abo.concern is False
 
         rh = res_map.get("rh (d) type") or res_map.get("rh(d) type")
         assert rh is not None, "Rh Type test missing"
         assert rh.result.type in ("qualitative", "categorical")
         assert "positive" in str(rh.result.raw).lower()
-        assert rh.status == "WITHIN_RANGE"
+        assert rh.status == "INFORMATIONAL"
+        assert rh.concern is False
+
+    def test_audit_classification_fixes(self, extracted_report):
+        """Verifies HDL 60, Up-to ratios, and T4 unit review check from the audit."""
+        res_map = {r.name.display.lower(): r for r in extracted_report.results}
+
+        hdl = res_map.get("hdl cholesterol")
+        assert hdl is not None
+        assert hdl.status == "WITHIN_RANGE"
+        assert hdl.concern is False
+
+        chol_hdl = res_map.get("chol/hdl ratio")
+        assert chol_hdl is not None
+        assert chol_hdl.status == "WITHIN_RANGE"
+        assert chol_hdl.reference.high == 5.0
+
+        ldl_hdl = res_map.get("ldl/hdl ratio")
+        assert ldl_hdl is not None
+        assert ldl_hdl.status == "WITHIN_RANGE"
+        assert ldl_hdl.reference.high == 3.5
+
+        t4 = res_map.get("t4 - thyroxine")
+        assert t4 is not None
+        assert t4.requires_review is True
 
     def test_urine_examination_dipstick_and_microscopy(self, extracted_report):
         """Verifies qualitative, semi-quantitative, and microscopy range tests in urine panel."""

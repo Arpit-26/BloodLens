@@ -1,5 +1,5 @@
-export type CanonicalStatus = "WITHIN_RANGE" | "HIGH" | "LOW" | "UNKNOWN";
-export type ResultStatus = "normal" | "low" | "high" | "unknown" | CanonicalStatus;
+export type CanonicalStatus = "WITHIN_RANGE" | "HIGH" | "LOW" | "INFORMATIONAL" | "UNKNOWN";
+export type ResultStatus = "normal" | "low" | "high" | "informational" | "unknown" | CanonicalStatus;
 
 export interface SourceCitation {
   id: string;
@@ -74,6 +74,7 @@ export interface LabResult {
   unit?: CanonicalResultUnit | string;
   reference?: CanonicalReferenceRange;
   status: CanonicalStatus | ResultStatus;
+  concern?: boolean;
   report_flag?: string | null;
   context?: CanonicalResultContext;
   provenance?: CanonicalProvenance;
@@ -139,6 +140,7 @@ export interface ExtractionSummary {
   high: number;
   low: number;
   unknown: number;
+  informational?: number;
   abnormal: number;
   abnormal_tests: string[];
 }
@@ -185,6 +187,7 @@ export interface LabReport {
   highCount: number;
   lowCount: number;
   unknownCount: number;
+  informationalCount?: number;
   summary: string;
   clinicalCaution: string;
   unknownNotice?: string;
@@ -213,7 +216,14 @@ export interface UploadResponse {
 }
 
 export interface ApiError {
-  code: "INVALID_FILE_TYPE" | "FILE_TOO_LARGE" | "UNREADABLE_DOCUMENT" | "EXTRACTION_FAILED" | "ANALYSIS_FAILED" | "UNKNOWN_ERROR";
+  code:
+    | "INVALID_FILE_TYPE"
+    | "FILE_TOO_LARGE"
+    | "UNREADABLE_DOCUMENT"
+    | "NOT_A_LAB_REPORT"
+    | "EXTRACTION_FAILED"
+    | "ANALYSIS_FAILED"
+    | "UNKNOWN_ERROR";
   message: string;
   remediation?: string;
 }

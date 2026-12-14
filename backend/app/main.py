@@ -1,9 +1,14 @@
+import os
+import json
+import uuid
+import asyncio
 import logging
+from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, HTTPException, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 
 from app.schemas.report import (
     ReportResponse,
@@ -19,7 +24,10 @@ from app.schemas.report import (
     ErrorDetail,
 )
 from app.schemas.chat import ChatRequest, ChatResponse
-from app.services.extractor_pipeline import BloodReportExtractorPipeline
+from app.services.extractor_pipeline import (
+    BloodReportExtractorPipeline,
+    InvalidLabReportError,
+)
 from app.services.parser import LabReportParser
 from app.services.normalizer import ReportNormalizer
 from app.services.chat_service import ChatService
@@ -27,20 +35,48 @@ from app.services.chat_service import ChatService
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("bloodlens-api")
 
+IS_PRODUCTION = os.getenv("ENV", "").lower() == "production" or os.getenv("ENVIRONMENT", "").lower() == "production"
+
 app = FastAPI(
     title="BloodLens Clinical Report Extraction API",
     description="High-precision clinical laboratory PDF extraction pipeline with deterministic range validation and RAG-ready context generation.",
     version="1.0.0",
+    docs_url=None if IS_PRODUCTION else "/docs",
+    redoc_url=None if IS_PRODUCTION else "/redoc",
+    openapi_url=None if IS_PRODUCTION else "/openapi.json",
 )
+
+_default_origins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://blood-lens.vercel.app",
+]
+_extra_origins = [
+    o.strip().rstrip("/")
+    for o in os.getenv("ALLOWED_ORIGINS", "").split(",")
+    if o.strip()
+]
+_site_origin = os.getenv("NEXT_PUBLIC_SITE_URL", "").strip().rstrip("/")
+if _site_origin:
+    _extra_origins.append(_site_origin)
 
 # Enable CORS for Next.js frontend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "*"],
+    allow_origins=list(dict.fromkeys(_default_origins + _extra_origins)),
+    allow_origin_regex=r"^https://blood-lens(-[a-z0-9-]+)?\.vercel\.app$",
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
+
+_SAMPLE_REPORT_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "tests"
+    / "fixtures"
+    / "sterling-accuris-pathology-sample-report-unlocked.pdf"
+)
+_CACHED_SAMPLE_REPORT: Optional[ReportResponse] = None
 
 
 @app.get("/api/health")
@@ -128,6 +164,18 @@ async def extract_blood_report(
         logger.info(f"Successfully extracted {response.summary.total_tests} tests ({response.summary.abnormal} abnormal) from {file.filename}")
         ChatService.register_report(response)
         return response
+    except InvalidLabReportError as e:
+        logger.warning(f"Rejected invalid PDF '{file.filename}': {e.code} - {e.message}")
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            content={
+                "error": {
+                    "code": e.code,
+                    "message": e.message,
+                    "details": e.details,
+                }
+            },
+        )
     except Exception as e:
         logger.exception(f"Error processing PDF report: {e}")
         return JSONResponse(
@@ -140,6 +188,31 @@ async def extract_blood_report(
                 }
             },
         )
+
+
+@app.post(
+    "/api/extract/sample",
+    response_model=ReportResponse,
+    summary="Return the pre-loaded Sterling Accuris sample laboratory report without client upload",
+)
+def extract_sample_report():
+    global _CACHED_SAMPLE_REPORT
+    if not _SAMPLE_REPORT_PATH.exists():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Sample report fixture is not available on the server.",
+        )
+
+    if _CACHED_SAMPLE_REPORT is None:
+        pdf_bytes = _SAMPLE_REPORT_PATH.read_bytes()
+        _CACHED_SAMPLE_REPORT = BloodReportExtractorPipeline.process_pdf(
+            pdf_bytes, filename="Sterling_Accuris_Pathology_Report.pdf"
+        )
+
+    session_report = _CACHED_SAMPLE_REPORT.model_copy(deep=True)
+    session_report.report.report_id = f"rpt_sample_{uuid.uuid4().hex[:10]}"
+    ChatService.register_report(session_report)
+    return session_report
 
 
 @app.get(
@@ -184,6 +257,48 @@ def ask_report_chat(report_id: str, payload: ChatRequest):
         )
 
 
+@app.post(
+    "/api/reports/{report_id}/chat/stream",
+    summary="Stream grounded clinical Q&A response for an analyzed report (NDJSON)",
+)
+async def stream_report_chat(report_id: str, payload: ChatRequest):
+    try:
+        chat_res = ChatService.process_chat_query(report_id=report_id, payload=payload)
+    except KeyError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Report '{report_id}' not found in active session store. Please upload or analyze the report first.",
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except Exception as e:
+        logger.exception(f"Chat stream service error: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Unable to process question: {str(e)}",
+        )
+
+    async def event_stream():
+        text = chat_res.answer or ""
+        # Stream in smooth small chunks while preserving exact markdown formatting
+        chunk_size = 18
+        for i in range(0, len(text), chunk_size):
+            piece = text[i : i + chunk_size]
+            yield json.dumps({"type": "token", "text": piece}) + "\n"
+            await asyncio.sleep(0.015)
+
+        yield json.dumps({
+            "type": "done",
+            "conversation_id": chat_res.conversation_id,
+            "answer": chat_res.answer,
+            "citations": [c.model_dump() for c in chat_res.citations],
+            "safetyNote": chat_res.safetyNote,
+            "followUpSuggestions": chat_res.followUpSuggestions,
+        }) + "\n"
+
+    return StreamingResponse(event_stream(), media_type="application/x-ndjson")
+
+
 class RawTextExtractionRequest(BaseModel):
     text: str
     filename: str = "raw_report.txt"
@@ -206,6 +321,7 @@ def extract_from_raw_text(payload: RawTextExtractionRequest):
     high = sum(1 for r in normalized if r.status == "HIGH")
     low = sum(1 for r in normalized if r.status == "LOW")
     unknown = sum(1 for r in normalized if r.status == "UNKNOWN")
+    informational = sum(1 for r in normalized if r.status == "INFORMATIONAL")
     abnormal = high + low
     abnormal_tests = [r.name.display for r in normalized if r.status in ("HIGH", "LOW")]
 
@@ -244,6 +360,7 @@ def extract_from_raw_text(payload: RawTextExtractionRequest):
             high=high,
             low=low,
             unknown=unknown,
+            informational=informational,
             abnormal=abnormal,
             abnormal_tests=abnormal_tests,
         ),

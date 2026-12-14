@@ -1,29 +1,8 @@
-"use client";
-
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
+import { homeFaq } from "@/lib/faq";
 
 export function HomeSections() {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-
-  const toggleFaq = (index: number) => {
-    setOpenFaq(openFaq === index ? null : index);
-  };
-
-  const faqs = [
-    {
-      q: "What does a standard blood test panel show?",
-      a: "A routine blood workup typically combines a Complete Blood Count (CBC) and a Comprehensive Metabolic Panel (CMP). Together, they assess cellular population counts (red cells, white cells, platelets), kidney filtration (BUN, Creatinine, eGFR), liver metabolism (ALT, AST, Bilirubin), electrolytes, and baseline blood sugar.",
-    },
-    {
-      q: "Why do reference ranges differ between different diagnostic labs?",
-      a: "Diagnostic laboratories utilize specific automated analyzers, proprietary assay reagents, and reference demographic pools. Consequently, what Labcorp defines as standard may differ slightly from Quest Diagnostics or regional hospital systems. BloodLens strictly evaluates your biomarkers against the specific printed intervals of your test provider.",
-    },
-    {
-      q: 'What does an "abnormal" or out-of-range lab result actually mean?',
-      a: "Reference ranges are statistically calibrated around approximately 95% of a healthy test cohort. This means 5% of healthy individuals naturally test slightly outside these standard boundaries without having a disease. Temporary factors like hydration, meal timing, acute stress, or rigorous physical training frequently cause harmless numerical variations.",
-    },
-  ];
 
   return (
     <div className="w-full flex flex-col">
@@ -285,35 +264,25 @@ export function HomeSections() {
         </div>
 
         <div className="space-y-space-sm">
-          {faqs.map((faq, idx) => {
-            const isOpen = openFaq === idx;
-            return (
-              <div
-                key={idx}
-                className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm border border-outline-variant/20 transition-all"
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleFaq(idx)}
-                  className="w-full flex items-center justify-between text-left font-headline-sm text-headline-sm font-semibold text-on-surface focus:outline-none"
+          {homeFaq.map((faq) => (
+            <details
+              key={faq.q}
+              className="group bg-surface-container-lowest p-space-md rounded-xl shadow-sm border border-outline-variant/20 transition-all"
+            >
+              <summary className="w-full flex items-center justify-between gap-4 text-left font-headline-sm text-headline-sm font-semibold text-on-surface focus:outline-none">
+                <span>{faq.q}</span>
+                <span
+                  aria-hidden="true"
+                  className="faq-chevron material-symbols-outlined text-secondary transition-transform duration-200 shrink-0"
                 >
-                  <span>{faq.q}</span>
-                  <span
-                    className={`material-symbols-outlined text-secondary transition-transform duration-200 ${
-                      isOpen ? "rotate-180" : ""
-                    }`}
-                  >
-                    expand_more
-                  </span>
-                </button>
-                {isOpen && (
-                  <div className="mt-space-sm pt-space-sm border-t border-surface-container font-body-md text-body-md text-on-surface-variant leading-relaxed animate-fade-in">
-                    {faq.a}
-                  </div>
-                )}
+                  expand_more
+                </span>
+              </summary>
+              <div className="mt-space-sm pt-space-sm border-t border-surface-container font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                {faq.a}
               </div>
-            );
-          })}
+            </details>
+          ))}
         </div>
 
         <div className="text-center mt-space-lg">
