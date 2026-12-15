@@ -101,6 +101,11 @@ export default function RootLayout({
       className={`${sans.variable} ${plusJakarta.variable} ${inter.variable}`}
     >
       <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2329265962864569"
+          crossOrigin="anonymous"
+        />
         <link rel="preconnect" href={site.apiBase} crossOrigin="anonymous" />
         <link rel="dns-prefetch" href={site.apiBase} />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
