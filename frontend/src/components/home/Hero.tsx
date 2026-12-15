@@ -155,6 +155,8 @@ export function Hero({ onFile, onSample, onSimulateError }: Props) {
         className="absolute inset-0 -z-20"
         style={{
           background:
+            "radial-gradient(64px 64px at 50% 18%, #f3c8cb 0, transparent 72%)," +
+            "radial-gradient(54px 54px at 36% 24%, #e5def6 0, transparent 70%)," +
             "radial-gradient(60px 60px at 78% 22%, #f2c5c8 0, transparent 70%)," +
             "radial-gradient(80px 80px at 88% 70%, #f4cfd1 0, transparent 70%)," +
             "radial-gradient(70px 70px at 60% 82%, #f1c2c5 0, transparent 70%)," +
@@ -170,43 +172,47 @@ export function Hero({ onFile, onSample, onSimulateError }: Props) {
       {/* Layer 2: everything outside the lens is out of focus. */}
       <div aria-hidden="true" className="lens-blur pointer-events-none absolute inset-0 -z-10" />
 
-      {/* Layer 3: a white veil behind the text so it always reads cleanly. */}
+      {/* Layer 3: contrast veils behind copy (vertical gradient on mobile, left-side fade on md+). */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 hidden bg-[linear-gradient(90deg,rgba(255,255,255,.96)_0%,rgba(255,255,255,.9)_42%,rgba(255,255,255,0)_60%)] lg:block"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(255,255,255,.28)_24%,rgba(255,255,255,.9)_44%,rgba(255,255,255,.97)_66%)] md:hidden"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 hidden bg-[linear-gradient(90deg,rgba(255,255,255,.97)_0%,rgba(255,255,255,.92)_46%,rgba(255,255,255,0)_64%)] md:block lg:bg-[linear-gradient(90deg,rgba(255,255,255,.96)_0%,rgba(255,255,255,.9)_42%,rgba(255,255,255,0)_60%)]"
       />
 
-      <div className="mx-auto grid min-h-[min(calc(100svh-4rem),54rem)] max-w-bl content-center gap-x-6 gap-y-8 px-5 py-12 sm:px-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-y-10 lg:py-20">
+      <div className="mx-auto grid max-w-bl content-center gap-x-5 gap-y-5 px-4 pb-8 pt-5 sm:px-6 sm:pb-10 sm:pt-7 md:min-h-[min(calc(100svh-4rem),46rem)] md:grid-cols-[minmax(0,1.18fr)_minmax(0,0.82fr)] md:gap-x-6 md:gap-y-7 md:px-7 md:py-12 lg:min-h-[min(calc(100svh-4rem),54rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-y-10 lg:px-8 lg:py-20">
         {/* Copy and controls */}
-        <div className="relative max-w-[36rem] lg:self-end">
+        <div className="relative mx-auto w-full max-w-[34rem] text-center md:col-start-1 md:row-start-1 md:mx-0 md:max-w-[36rem] md:self-end md:text-left">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-6 -inset-y-8 -z-10 bg-[radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,.85)_65%,rgba(255,255,255,0))] lg:hidden"
+            className="pointer-events-none absolute -inset-x-3 -inset-y-4 -z-10 bg-[radial-gradient(closest-side,rgba(255,255,255,.92),rgba(255,255,255,.78)_65%,rgba(255,255,255,0))] md:hidden"
           />
-          <h1 id="hero-title" className="display text-bl-hero">
+          <h1 id="hero-title" className="display text-[2rem] leading-[1.05] sm:text-[2.45rem] md:text-[2.45rem] md:leading-[1.01] lg:text-bl-hero lg:leading-[0.98]">
             Your blood test report, explained in plain English.
           </h1>
-          <p className="mt-6 max-w-prose text-bl-lg text-bl-text">
+          <p className="mx-auto mt-3 max-w-prose text-[0.975rem] leading-[1.55] text-bl-text sm:mt-4 sm:text-[1.05rem] md:mx-0 md:text-[1.03125rem] md:leading-[1.5] lg:mt-6 lg:text-bl-lg lg:leading-[1.5]">
             Upload the PDF from your lab. BloodLens reads every result, checks it against the range your lab
             printed, and tells you what each test measures. Free, with no sign-up.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex flex-col items-stretch justify-center gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 md:mt-6 md:justify-start lg:mt-8">
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
               aria-describedby={statusId}
-              className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-bl-ink px-6 text-[1.0625rem] font-semibold text-white shadow-[0_8px_24px_-10px_rgba(12,74,67,.7)] transition hover:bg-bl-deep active:scale-[.98]"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full bg-bl-ink px-6 text-[1.025rem] font-semibold text-white shadow-[0_8px_24px_-10px_rgba(12,74,67,.7)] transition hover:bg-bl-deep active:scale-[.98] sm:w-auto md:min-h-11 md:px-5 md:text-[0.95rem] lg:min-h-12 lg:px-6 lg:text-[1.0625rem]"
             >
-              <FileUp aria-hidden="true" className="h-5 w-5" />
+              <FileUp aria-hidden="true" className="h-5 w-5 md:h-4 md:w-4 lg:h-5 lg:w-5" />
               Choose a PDF
             </button>
             <button
               type="button"
               onClick={startSample}
-              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-bl-line bg-white/80 px-5 font-semibold text-bl-ink backdrop-blur transition hover:border-bl-ink"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-bl-line bg-white/85 px-5 text-[0.975rem] font-semibold text-bl-ink backdrop-blur transition hover:border-bl-ink sm:min-h-12 sm:w-auto sm:text-base md:min-h-11 md:px-4 md:text-[0.9375rem] lg:min-h-12 lg:px-5 lg:text-base"
             >
-              <FlaskConical aria-hidden="true" className="h-5 w-5" />
+              <FlaskConical aria-hidden="true" className="h-5 w-5 md:h-4 md:w-4 lg:h-5 lg:w-5" />
               Try a sample report
             </button>
             <input
@@ -223,11 +229,11 @@ export function Hero({ onFile, onSample, onSimulateError }: Props) {
             />
           </div>
 
-          <p className="mt-3 text-bl-sm text-bl-muted">
+          <p className="mt-3 text-xs leading-relaxed text-bl-muted md:text-[0.8125rem] lg:text-bl-sm">
             Text-based PDF lab reports (Thyrocare, Dr Lal PathLabs, Metropolis, Sterling Accuris, Quest, Labcorp), up to {site.maxUploadMb} MB.
           </p>
 
-          <p id={statusId} role="status" className="mt-2 flex items-start gap-2 text-bl-sm text-bl-muted">
+          <p id={statusId} role="status" className="mt-2 flex items-start justify-center gap-2 text-xs text-bl-muted md:justify-start lg:text-bl-sm">
             <span
               aria-hidden="true"
               className={`mt-1.5 inline-block h-2 w-2 flex-none rounded-full ${
@@ -242,13 +248,13 @@ export function Hero({ onFile, onSample, onSimulateError }: Props) {
           </p>
 
           {error && (
-            <p role="alert" className="mt-4 rounded-xl border border-bl-red/30 bg-bl-red-soft px-4 py-3 text-bl-sm text-bl-red">
+            <p role="alert" className="mt-4 rounded-xl border border-bl-red/30 bg-bl-red-soft px-4 py-3 text-left text-xs text-bl-red lg:text-bl-sm">
               {error}
             </p>
           )}
 
           {devAllowed && onSimulateError && (
-            <div className="mt-4">
+            <div className="mt-4 flex flex-col items-center md:items-start">
               <button
                 type="button"
                 onClick={() => setShowDevTools((v) => !v)}
@@ -258,7 +264,7 @@ export function Hero({ onFile, onSample, onSimulateError }: Props) {
                 {showDevTools ? "Hide developer tools" : "Developer tools (?dev=1)"}
               </button>
               {showDevTools && (
-                <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+                <div className="mt-2 flex flex-wrap justify-center gap-1.5 text-xs md:justify-start">
                   <button
                     type="button"
                     onClick={() => onSimulateError("type")}
@@ -293,11 +299,11 @@ export function Hero({ onFile, onSample, onSimulateError }: Props) {
           )}
         </div>
 
-        {/* The lens: a clear window into the smear, and a drop target on desktop. */}
-        <div className="flex flex-col items-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+        {/* The lens: a compact top viewport on mobile, and a clear right-side drop window on md+. */}
+        <div className="order-first flex flex-col items-center md:order-none md:col-start-2 md:row-span-2 md:row-start-1 md:self-center">
           <div
             ref={lensRef}
-            className="relative aspect-square w-[min(72vw,17rem)] rounded-full sm:w-[min(60vw,24rem)] lg:w-[min(36vw,30rem)]"
+            className="relative aspect-square w-[min(42vw,10.5rem)] rounded-full sm:w-[min(34vw,13.5rem)] md:w-[min(35vw,19.5rem)] lg:w-[min(36vw,27rem)] xl:w-[min(34vw,30rem)]"
           >
             <svg
               viewBox="0 0 200 200"
@@ -318,13 +324,14 @@ export function Hero({ onFile, onSample, onSimulateError }: Props) {
                 const long = i % 5 === 0;
                 const r1 = 99;
                 const r2 = long ? 93 : 96;
+                const round = (n: number) => Number(n.toFixed(3));
                 return (
                   <line
                     key={i}
-                    x1={100 + r1 * Math.cos(a)}
-                    y1={100 + r1 * Math.sin(a)}
-                    x2={100 + r2 * Math.cos(a)}
-                    y2={100 + r2 * Math.sin(a)}
+                    x1={round(100 + r1 * Math.cos(a))}
+                    y1={round(100 + r1 * Math.sin(a))}
+                    x2={round(100 + r2 * Math.cos(a))}
+                    y2={round(100 + r2 * Math.sin(a))}
                     className={dragging ? "stroke-bl-violet" : "stroke-bl-ink/50"}
                     strokeWidth={long ? 1 : 0.6}
                   />
@@ -332,12 +339,12 @@ export function Hero({ onFile, onSample, onSimulateError }: Props) {
               })}
             </svg>
           </div>
-          <p className="mt-5 hidden rounded-full bg-white/90 px-4 py-1.5 text-bl-sm text-bl-text lg:block" aria-hidden="true">
+          <p className="mt-3.5 hidden rounded-full bg-white/90 px-3.5 py-1 text-xs text-bl-text md:block lg:mt-5 lg:px-4 lg:py-1.5 lg:text-bl-sm" aria-hidden="true">
             {dragging ? "Release to read your report" : "Or drop a PDF anywhere on this section"}
           </p>
         </div>
 
-        <ul className="relative grid max-w-[36rem] gap-3 text-bl-sm text-bl-text sm:grid-cols-3 sm:gap-5 lg:col-start-1 lg:row-start-2 lg:self-start">
+        <ul className="relative mx-auto grid w-full max-w-[34rem] gap-2.5 rounded-2xl border border-bl-line/70 bg-white/80 p-3.5 text-left text-xs text-bl-text backdrop-blur-sm sm:grid-cols-3 sm:gap-4 sm:p-4 md:col-start-1 md:row-start-2 md:mx-0 md:max-w-[36rem] md:self-start md:gap-3 md:rounded-none md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none lg:gap-5 lg:text-bl-sm">
           <li className="flex gap-2">
             <ShieldCheck aria-hidden="true" className="mt-0.5 h-4 w-4 flex-none text-bl-ink" />
             Checked against your lab&apos;s own ranges

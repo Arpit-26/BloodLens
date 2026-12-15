@@ -111,12 +111,14 @@ export default function CellField({ focus, className }: Props) {
       }
     }
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
     const small = window.innerWidth < 640;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 
     const scene = new Scene();
     const camera = new PerspectiveCamera(30, 1, 0.1, 100);
-    camera.position.set(0, 0, 15);
+    let baseZ = 15;
+    camera.position.set(0, 0, baseZ);
 
     scene.add(new HemisphereLight(0xffffff, 0xf3d4d4, 1.6));
     const key = new DirectionalLight(0xffffff, 2.4);
@@ -156,6 +158,20 @@ export default function CellField({ focus, className }: Props) {
     const plts: { mesh: Mesh; cell: Cell }[] = [];
 
     const bounds = { w: 16, h: 8 };
+    const resize = () => {
+      const w = host.clientWidth || 1;
+      const h = host.clientHeight || 1;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      // Pull camera back on portrait screens so blood cells stay well-proportioned inside mobile lenses.
+      baseZ = camera.aspect < 1 ? Math.min(24, 15 / Math.pow(Math.max(camera.aspect, 0.52), 0.65)) : 15;
+      camera.position.z = baseZ;
+      camera.updateProjectionMatrix();
+      bounds.h = 2 * Math.tan(MathUtils.degToRad(camera.fov / 2)) * baseZ;
+      bounds.w = bounds.h * camera.aspect;
+    };
+    resize();
+
     const rand = MathUtils.randFloat;
     const lens = new Vector3();
     const lensWorld = () => {
@@ -213,16 +229,6 @@ export default function CellField({ focus, className }: Props) {
       plts.push({ mesh, cell: spawn(true, rand(0.5, 0.8)) });
     }
 
-    const resize = () => {
-      const w = host.clientWidth || 1;
-      const h = host.clientHeight || 1;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      bounds.h = 2 * Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
-      bounds.w = bounds.h * camera.aspect;
-    };
-    resize();
     const ro = new ResizeObserver(resize);
     ro.observe(host);
 
@@ -245,7 +251,7 @@ export default function CellField({ focus, className }: Props) {
     window.addEventListener("dragover", onDrag);
     window.addEventListener("dragenter", onDrag);
     window.addEventListener("bloodlens:energy", onEnergy);
-    if (!reduceMotion) window.addEventListener("pointermove", onPointer, { passive: true });
+    if (!reduceMotion && finePointer) window.addEventListener("pointermove", onPointer, { passive: true });
 
     const m = new Matrix4();
     const s = new Vector3();
@@ -309,7 +315,7 @@ export default function CellField({ focus, className }: Props) {
         mesh.scale.set(cell.scale, cell.scale * 0.45, cell.scale);
       }
 
-      if (!reduceMotion) {
+      if (!reduceMotion && finePointer) {
         camera.position.x += (pointer.x * 0.6 - camera.position.x) * Math.min(1, dt * 2);
         camera.position.y += (-pointer.y * 0.35 - camera.position.y) * Math.min(1, dt * 2);
         camera.lookAt(0, 0, 0);
